@@ -96,7 +96,7 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 .iform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.iform label,.iform p{flex-basis:100%}.iform input{flex:1;min-width:180px}
 @media(max-width:860px){
 :root{--go:16px}.wrap{padding:8px}.panel{border-radius:26px;padding:14px 12px 14px}header{gap:8px 10px;margin-bottom:10px}h1{font-size:18px}
-nav{order:3;width:100%}nav button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
+nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
 .tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
 .race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(4){display:none}
@@ -124,7 +124,7 @@ const TYPES=[['Tractor','Tractors','var(--s1)'],['Straight truck','Straight truc
 const hue=t=>TYPES.find(x=>x[0]===t)?.[2]||'var(--ink2)';
 const TABS=[['overview','Overview'],['km','Daily KM'],['reefer','Reefer hours'],['units','Units'],['look','Numbers to check']];
 let D,status=null,anim=true;
-const st={tab:'overview',ov:28,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
+const st={tab:'overview',ov:1,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
 
 /* ---------- numbers ---------- */
 const isTruck=u=>u.type!=='Trailer';
@@ -194,7 +194,7 @@ function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of 
 const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['gb','#5f7dff','#2340cf'],['gk','#55565b','#232427'],['gg','#35cf8b','#0b8a51'],['gr','#ff7350','#d02c0c'],['gl','#fdfdfd','#cfcfd3']].map(([i,a,b])=>'<linearGradient id="'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9f60" stop-opacity=".3"/><stop offset="1" stop-color="#0f9f60" stop-opacity="0"/></linearGradient></defs></svg>';
 const pic=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>';
 function pBars(cols){const W=220,H=130,m=Math.max(...cols.map(c=>c.v),1),bw=W/cols.length,w=Math.min(20,bw*.62),ev=Math.ceil(cols.length/7);
- return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+(c.fut?' opacity=".45"':'')+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
+ return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
 function pHeat(day){const end=D.to,wd=new Date(T(end)).getUTCDay(),start=add(end,-28-wd),c=22,g=5,m=Math.max(...Object.values(day),1);let s='';
  'SMTWTFS'.split('').forEach((l,i)=>s+='<text x="'+(i*(c+g)+c/2)+'" y="9" text-anchor="middle">'+l+'</text>');
  for(let i=0;i<35;i++){const d=add(start,i),v=day[d]||0,x=(i%7)*(c+g),y=14+Math.floor(i/7)*(c+g),fut=d>end,o=v?.22+.78*v/m:0;
@@ -213,22 +213,22 @@ function pLine(xs,ser){const W=220,H=130,m=Math.max(...ser.flatMap(z=>z.v.map(v=
  xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:0,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+='<rect class="hit" x="'+a+'" y="0" width="'+Math.max(1,b-a)+'" height="'+(H-20)+'"'+tip('<div>'+fd(d,1)+'</div>'+ser.map(z=>row(z.v[i]==null?'–':nf(z.v[i])+' h a day',z.n,z.c)).join(''))+'/>'});
  return pic(W,H,s)}
 const pRace=(L,c)=>{const m=Math.max(...L.map(x=>x.v),1);return '<div class="race">'+L.map((x,i)=>'<div><b>'+x.u.id+'</b><i class="gx" style="--i:'+i+';width:'+Math.max(4,x.v/m*100)+'%;background:linear-gradient(135deg,'+(i?(i%2?'#55565b,#2a2b2e':'#c4c5ca,#8f9096'):c)+')"></i><span>'+nf(x.v)+'</span></div>').join('')+'</div>'};
-function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,b=D.to,sun=add(b,-new Date(T(b)).getUTCDay()),a=add(sun,7-n),step=n===7?1:7,cols=[];
- const day={};for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(b,-100))day[x[0]]=(day[x[0]]||0)+x[2];
- for(let y=a;y<add(sun,7);y=add(y,step)){const z=add(y,step-1),on=inR(b,y,z);let v=0;for(let d=y;d<=z;d=add(d,1))v+=day[d]||0;cols.push({v,on,fut:y>b,l:step===1?new Date(T(y)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short'}):fd(y),t:step===1?fd(y,1):'Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>b?', so far':'')})}
- const tot=cols.reduce((s,c)=>s+c.v,0),by=t=>tr.filter(u=>u.type===t).reduce((s,u)=>s+kmSum(u,a,b),0),tk=by('Tractor'),sk=by('Straight truck'),vk=by('Van');
+function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,now=D.to,sun=add(now,-new Date(T(now)).getUTCDay()),a=n===1?add(sun,-7):n?add(sun,7-n):sun,b=n===1?add(sun,-1):now,cols=[];
+ const day={};for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[2];
+ for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6);let v=0;for(let d=y;d<=z;d=add(d,1))v+=day[d]||0;cols.push({v,on:n<2?y===a:y===sun,l:fd(y),t:'Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>now?', so far':'')})}
+ const tot=tr.reduce((s,u)=>s+kmSum(u,a,b),0),by=t=>tr.filter(u=>u.type===t).reduce((s,u)=>s+kmSum(u,a,b),0),tk=by('Tractor'),sk=by('Straight truck'),vk=by('Van');
  const top=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4),hl=U.map(u=>({u,v:hrLast(u)?.v||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
- const rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),xs=D.reeferDates.slice(1),fl=tr.filter(u=>u.type!=='Van'),post=fl.filter(u=>u.km.length&&u.km.at(-1)[0]>=add(b,-2)).length;
- const off=D.off.filter(o=>o.d>=add(b,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,avg=Object.entries(day).filter(([d])=>d>=add(sun,-28)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b),driven=tk+sk+vk||1;
+ const rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),xs=D.reeferDates.slice(1),fl=tr.filter(u=>u.type!=='Van'),post=fl.filter(u=>u.km.length&&u.km.at(-1)[0]>=add(now,-2)).length;
+ const off=D.off.filter(o=>o.d>=add(now,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,avg=Object.entries(day).filter(([d])=>d>=add(sun,-28)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b)+', '+b.slice(0,4),driven=tk+sk+vk||1;
  const tiles=[
   ['km','Fleet KM',nf(tot),'var(--s1)',pBars(cols),nf(tot)+' km from '+fd(a)+' to '+fd(b),rg],
-  ['km','Daily KM',nf(Math.round(avg.reduce((s,x)=>s+x[1],0)/(avg.length||1)))+'<small> a day</small>','var(--s1)',pHeat(day),'Average kilometres a day, '+to(add(sun,-28),b),to(add(sun,-28),b)],
+  ['km','Daily KM',nf(Math.round(avg.reduce((s,x)=>s+x[1],0)/(avg.length||1)))+'<small> a day</small>','var(--s1)',pHeat(day),'Average kilometres a day, '+to(add(sun,-28),now),to(add(sun,-28),now)],
   ['km','KM by type',Math.round(tk/driven*100)+'%<small> tractors</small>','var(--s1)',pDonut([{v:tk,n:'Tractors',tx:nf(tk)+' km',c:'var(--s1)'},{v:sk,n:'Straight trucks',tx:nf(sk)+' km',c:'var(--s2)'}],Math.round(tk/driven*100)+'%'),'Share of KM by truck type, '+rg,rg],
   ['km','Most KM',top[0]?top[0].u.id:'','var(--s1)',pRace(top,'#5f7dff,#2340cf'),'Trucks with the most KM, '+rg,rg],
   ['reefer','Reefer hours',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(xs.at(-1))+' reading','Average a day at '+fd(xs.at(-1))],
   ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours from their reading before to '+fd(xs.at(-1)),'Since last good reading'],
-  ['km','Trucks posting',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(b,-2),b)],
-  ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days',to(add(b,-29),b)]];
+  ['km','Trucks posting',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(now,-2),now)],
+  ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days',to(add(now,-29),now)]];
  return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1]+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
 
 /* ---------- status from the fleet site ---------- */
@@ -274,7 +274,7 @@ function openUnit(id){const u=D.units.find(x=>x.id===id);if(!u)return;const b=D.
 function meter(g,c){const xs=g.slice(1).map(x=>x[0]);return lines(xs,[['since the reading before',c,g.slice(1).map((x,i)=>Math.round((x[1]-g[i][1])/Math.max(1,gap(g[i][0],x[0]))*10)/10)]],'h a day','Reefer hours per day at each reading',740)+'<p class="sub">Average hours a day between readings.</p>'}
 /* ---------- page ---------- */
 const seg=(k,o)=>'<div class="seg">'+o.map(([v,l])=>'<button data-set="'+k+'" data-v="'+v+'" aria-pressed="'+(String(st[k])===String(v))+'">'+l+'</button>').join('')+'</div>';
-function filters(){if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[7,'This week'],[28,'4 weeks'],[91,'13 weeks']]);return}
+function filters(){if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[0,'This week'],[1,'Last week'],[28,'4 weeks'],[91,'13 weeks']]);return}
  const [a,b]=span();$('filters').innerHTML=(st.tab==='km'?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+'<label>From <input type="date" id="f1" value="'+a+'" min="'+D.kmFrom+'" max="'+D.to+'"></label><label>To <input type="date" id="f2" value="'+b+'" min="'+D.kmFrom+'" max="'+D.to+'"></label>':'')
  +'<select id="ty" aria-label="Unit type"><option value="">All types</option>'+TYPES.map(t=>'<option value="'+t[0]+'"'+(st.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select><input id="q" type="search" inputmode="numeric" placeholder="Unit number" aria-label="Unit number" size="12" value="'+esc(st.q)+'">'
  +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']]):'')}
