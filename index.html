@@ -251,7 +251,8 @@ function strip(L,where,extra){const w=L.length===1?'number looks':'numbers look'
  +(L.length?'<ul>'+L.slice(0,9).map(o=>'<li><button class="off '+o.lvl+'" data-find="'+o.k+o.u.id+o.d+'"><b>'+o.u.id+' · '+nf(o.v)+'</b><em>'+fd(o.d)+'</em><span>'+(o.lvl==='bad'?'⚠ ':'▲ ')+esc(o.why)+'</span></button></li>').join('')+'</ul>'+(L.length>9?'<p class="sub"><button class="u" data-go="look">See all '+L.length+'</button></p>':''):'')
  +(extra?'<p class="sub">'+extra+'</p>':'')+'<p class="sub key"><span><i style="background:#f3a995"></i>⚠ Can\'t be right, not counted</span><span><i style="background:#f3cf80"></i>▲ Higher than usual, or a copy of another unit. Counted</span></p></section>'}
 const only=(U,L)=>st.only&&L.length?U.filter(u=>L.some(o=>o.u===u)):U;
-function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
+const KMORDER=['Straight truck','Tractor','Van'],place=u=>(KMORDER.indexOf(u.type)+99)%99;
+function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length).sort((x,y)=>place(x)-place(y)||x.id.localeCompare(y.id,'en',{numeric:true})),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
  if(!A.length)return '<p class="empty">No trucks in this selection.</p>';
  const L=D.off.filter(o=>o.k==='km'&&inR(o.d,a,b)&&A.includes(o.u)),U=only(A,L),q=quiet(A),M=U.map(u=>[u,new Map(u.km.map(x=>[x[0],x]))]);
  return strip(L,'from '+fd(a)+' to '+fd(b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'')
