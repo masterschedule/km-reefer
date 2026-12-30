@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KM and Reefer Hours</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191919'/%3E%3Cpath d='M6 11h12v9H6zM19 14h4l3 3v3h-7z' fill='%23fff'/%3E%3Ccircle cx='11' cy='22' r='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--page:#f5f5f4;--card:#fff;--ink:#191919;--ink2:#5f5f5f;--line:#e4e4e2;--grid:#ececea;--wash:#f3f3f1;--s1:#257de0;--s2:#f47230;--s3:#00b894;--bad:#dc3c3d;--warn:#fbb315;--good:#0aac23;--badwash:#fdecec}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--line:#303030;--grid:#282828;--wash:#222;--s1:#338ced;--s2:#e76624;--s3:#00a888;--badwash:#3a1d1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+h1{font-size:22px;margin:0;font-weight:650}h2{font-size:16px;margin:0;font-weight:600}
+.sub{color:var(--ink2);font-size:13px;margin:0}
+button,select,input{font:inherit;color:inherit}
+nav{display:flex;gap:4px;margin:16px 0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.seg button{border:0;background:none;padding:7px 11px;cursor:pointer;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.filters input,.filters select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 9px;height:37px}
+.filters label{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);font-size:13px}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.tile .n{font-size:28px;font-weight:650;line-height:1.2;margin:4px 0 2px}
+.tile .n small{font-size:15px;font-weight:500;color:var(--ink2)}
+button.tile{text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}button.tile:hover{border-color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:860px){.two{grid-template-columns:1fr}.wrap{padding:14px 12px 50px}}
+.head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}
+.hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.06;outline:none}
+.bars{display:grid;gap:3px}
+.bar{display:grid;grid-template-columns:44px 1fr 92px;gap:10px;align-items:center;background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer;text-align:left}
+.bar:hover{background:var(--wash)}.bar b{font-weight:600}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar .t{height:12px}.bar .t i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:1px}
+.scroll{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 11px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12.5px;font-weight:600;color:var(--ink2);z-index:2;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}th:first-child{z-index:3}
+td.l,th.l{text-align:left}td small{display:block;color:var(--ink2);font-size:12px}
+td.f{background:var(--badwash)}td .o{color:var(--ink2)}
+tr.tot td{position:sticky;bottom:0;background:var(--wash);font-weight:600;border-top:1px solid var(--line)}
+.u{background:none;border:0;padding:0;font-weight:650;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.u:hover{text-decoration-color:currentColor}
+.st{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap}.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--c)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0003;padding:8px 11px;font-size:13px;z-index:30;max-width:280px}
+#tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px}#tip b{font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(780px,94vw);max-height:90vh}dialog::backdrop{background:#0007}
+dialog .x{float:right;border:1px solid var(--line);background:none;border-radius:8px;padding:5px 11px;cursor:pointer}
+dialog h3{font-size:14px;margin:18px 0 8px}
+.empty{color:var(--ink2);padding:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>KM and Reefer Hours</h1><p class="sub" id="asof">Loading…</p></header>
+<nav role="tablist" id="nav"></nav>
+<div class="filters" id="filters"></div>
+<main id="main"></main>
+</div>
+<div id="tip" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>n==null?'':Number(n).toLocaleString('en-CA',{maximumFractionDigits:1});
+const T=d=>Date.parse(d+'T00:00:00Z'),I=t=>new Date(t).toISOString().slice(0,10),add=(d,n)=>I(T(d)+n*DAY),gap=(a,b)=>Math.round((T(b)-T(a))/DAY);
+const fd=(d,y)=>new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
+const TYPES=[['Tractor','Tractors','var(--s1)'],['Straight truck','Straight trucks','var(--s2)'],['Trailer','Trailers','var(--s3)'],['Van','Van','var(--s3)']];
+const hue=t=>TYPES.find(x=>x[0]===t)?.[2]||'var(--ink2)';
+const WHY={typo:'Does not fit the readings around it',new:'Odometer jumped to a new level',check:'Does not fit the other readings'};
+const TABS=[['overview','Overview'],['km','Daily KM'],['reefer','Reefer hours'],['units','Units'],['look','Needs a look']];
+let D,status=null;
+const st={tab:'overview',days:30,from:'',to:'',type:'',q:'',show:'both',look:'30'};
+
+/* ---------- numbers ---------- */
+const isTruck=u=>u.type!=='Trailer';
+const pick=()=>D.units.filter(u=>(!st.type||u.type===st.type)&&(!st.q||u.id.includes(st.q)));
+const inR=(d,a,b)=>d>=a&&d<=b;
+const kmSum=(u,a,b)=>u.km.reduce((s,x)=>s+(x[2]!=null&&inR(x[0],a,b)?x[2]:0),0);
+const lastGood=a=>{for(let i=a.length-1;i>=0;i--)if(!a[i][3]||a[i][3]==='new')return a[i];return null};
+function prevGood(u,arr,i){for(let j=i-1;j>=0;j--)if(!arr[j][3]||arr[j][3]==='new')return arr[j];return null}
+const span=()=>st.days?[add(D.to,1-st.days),D.to]:[st.from,st.to];
+
+/* ---------- tooltip ---------- */
+const tips=[];
+const tip=h=>{tips.push(h);return ` data-tip="${tips.length-1}" tabindex="0"`};
+function showTip(e){const t=e.target.closest?.('[data-tip]'),b=$('tip');if(!t){b.hidden=true;return}
+ b.innerHTML=tips[+t.dataset.tip];b.hidden=false;const r=t.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.top;
+ b.style.left=Math.max(6,Math.min(innerWidth-b.offsetWidth-6,x+14))+'px';b.style.top=Math.max(6,y-b.offsetHeight-12)+'px'}
+addEventListener('pointermove',showTip);addEventListener('focusin',showTip);addEventListener('scroll',()=>$('tip').hidden=true,true);
+const row=(v,l,c)=>`<div>${c?`<i style="background:${c}"></i>`:''}<b>${v}</b><span>${esc(l)}</span></div>`;
+
+/* ---------- charts ---------- */
+const nice=m=>{if(m<=0)return 1;const p=10**Math.floor(Math.log10(m));return [1,2,4,6,8,10].map(k=>k*p).find(k=>k>=m)};
+function axes(W,H,L,B,Tp,max){let s='';for(let i=0;i<=4;i++){const v=max*i/4,y=Tp+(H-Tp-B)*(1-i/4);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(${i?'--grid':'--line'})"/><text x="${L-8}" y="${y+4}" text-anchor="end">${v.toLocaleString('en-CA',{maximumFractionDigits:2})}</text>`}return s}
+function stacked(cols,series,unit,label){ // cols: {key,lab,title,v:[..]}
+ const W=1240,H=270,L=58,B=26,Tp=10,max=nice(Math.max(...cols.map(c=>c.v.reduce((a,b)=>a+b,0)),1)),bw=(W-L)/cols.length,w=Math.min(24,bw-2),Y=v=>(H-Tp-B)*v/max;
+ let s=axes(W,H,L,B,Tp,max),every=Math.ceil(cols.length/11);
+ cols.forEach((c,i)=>{let y=H-B;const x=L+i*bw+(bw-w)/2,top=c.v.findLastIndex(v=>v>0);
+  c.v.forEach((v,k)=>{if(v<=0)return;const h=Math.max(1,Y(v)-(k<top?2:0)),r=k===top?Math.min(4,h,w/2):0;y-=Y(v);const yy=y+(k<top?2:0);
+   s+=`<path d="M${x},${yy+h}V${yy+r}q0,-${r} ${r},-${r}h${w-2*r}q${r},0 ${r},${r}V${yy+h}z" fill="${series[k][1]}"/>`});
+  if(i%every===0)s+=`<text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle">${esc(c.lab)}</text>`;
+  s+=`<rect class="hit" x="${L+i*bw}" y="${Tp}" width="${bw}" height="${H-Tp-B}"${tip(`<div>${esc(c.title)}</div>`+row(nf(c.v.reduce((a,b)=>a+b,0))+' '+unit,'total')+(series.length>1?series.map((z,k)=>row(nf(c.v[k])+' '+unit,z[0],z[1])).join(''):''))}/>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
+function lines(xs,series,unit,label,W=600){ // xs dates, series [name,color,[v|null]]
+ const H=250,L=48,B=26,Tp=10,R=12,max=nice(Math.max(...series.flatMap(z=>z[2].map(v=>v??0)),1)),t0=T(xs[0]),t1=T(xs.at(-1)),X=d=>L+6+(W-L-R-6)*(t1>t0?(T(d)-t0)/(t1-t0):.5),Y=v=>Tp+(H-Tp-B)*(1-v/max);
+ let s=axes(W,H,L,B,Tp,max),lx=-99;
+ xs.forEach(d=>{if(X(d)-lx>62&&X(d)<W-14){lx=X(d);s+=`<text x="${lx}" y="${H-7}" text-anchor="middle">${fd(d)}</text>`}});
+ for(const [n,c,v] of series){let p='',on=false;xs.forEach((d,i)=>{if(v[i]==null)return;p+=(on?'L':'M')+X(d).toFixed(1)+','+Y(v[i]).toFixed(1);on=true});
+  s+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;if(xs.length<40)xs.forEach((d,i)=>{if(v[i]!=null)s+=`<circle cx="${X(d)}" cy="${Y(v[i])}" r="4" fill="${c}" stroke="var(--card)" stroke-width="2"/>`})}
+ xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:L,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+=`<rect class="hit" x="${a}" y="${Tp}" width="${Math.max(1,b-a)}" height="${H-Tp-B}"${tip(`<div>${fd(d,1)}</div>`+series.map(z=>row(z[2][i]==null?'–':nf(z[2][i])+' '+unit,z[0],z[1])).join(''))}/>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
+const hbars=(list,unit)=>{const m=Math.max(...list.map(x=>x.v),1);return `<div class="bars">${list.map(x=>`<button class="bar" data-u="${x.u.id}"><b>${x.u.id}</b><span class="t"><i style="width:${Math.max(0,x.v)/m*100}%;background:${hue(x.u.type)}"></i></span><span>${nf(x.v)} ${unit}</span></button>`).join('')}</div>`};
+const legend=s=>s.length<2?'':`<div class="legend">${s.map(z=>`<span><i style="background:${z[1]}"></i>${esc(z[0])}</span>`).join('')}</div>`;
+
+/* ---------- status from the fleet site ---------- */
+const ST={oos:['Out of service','var(--bad)'],minor:['Minor issue','var(--warn)'],min:['Minor issue','var(--warn)'],shop:['In shop','var(--warn)'],sto:['Storage','var(--ink2)']};
+const chip=u=>{if(!isTruck(u)||u.type==='Van'||!status)return '';const s=ST[status[u.id]]||['No open issue','var(--good)'];return `<span class="st" style="--c:${s[1]}">${s[0]}</span>`};
+const ub=u=>`<button class="u" data-u="${u.id}">${u.id}</button>`;
+
+/* ---------- views ---------- */
+function kmCols(U,a,b){const weekly=gap(a,b)>62,ty=TYPES.filter(t=>U.some(u=>u.type===t[0]&&u.km.length)),cols=[];
+ for(let d=a;d<=b;){const e=weekly?(x=>x>b?b:x)(add(d,6-(new Date(T(d)).getUTCDay()+6)%7)):d;
+  cols.push({a:d,b:e,lab:fd(d),title:d===e?new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'}):`${fd(d)} to ${fd(e,1)}`,v:ty.map(()=>0)});d=add(e,1)}
+ let i;for(const u of U){const k=ty.findIndex(t=>t[0]===u.type);i=0;for(const x of u.km){if(x[2]==null||!inR(x[0],a,b))continue;while(cols[i].b<x[0])i++;cols[i].v[k]+=x[2]}}
+ return {cols,weekly,series:ty.map(t=>[t[1],t[2]])}}
+function hrLast(u){const d=D.reeferDates.at(-1),x=u.hr.find(x=>x[0]===d&&x[2]!=null);return x?{v:x[2],since:prevGood(u,u.hr,u.hr.indexOf(x))[0]}:null}
+function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of U){if(u.type!==type)continue;const i=u.hr.findIndex(x=>x[0]===d);if(i<0||u.hr[i][2]==null)continue;h+=u.hr[i][2];n+=gap(prevGood(u,u.hr,i)[0],d)}return n?Math.round(h/n*10)/10:null})}
+function vOverview(){const U=pick(),[a,b]=span(),n=gap(a,b)+1,tr=U.filter(isTruck),tot=tr.reduce((s,u)=>s+kmSum(u,a,b),0),pa=add(a,-n),pb=add(a,-1),prev=pa>=D.kmFrom?tr.reduce((s,u)=>s+kmSum(u,pa,pb),0):0;
+ const act=tr.filter(u=>u.km.some(x=>x[2]!=null&&inR(x[0],a,b))),ld=D.reeferDates.at(-1),pd=D.reeferDates.at(-2),hl=U.map(u=>({u,h:hrLast(u)})).filter(x=>x.h),ht=hl.reduce((s,x)=>s+x.h.v,0);
+ const bad=flagged().filter(x=>x.d>=add(D.to,-29)&&U.includes(x.u)),{cols,weekly,series}=kmCols(tr,a,b);
+ const quiet=tr.filter(u=>u.km.length&&u.type!=='Van'&&u.km.at(-1)[0]<add(D.to,-3));
+ const hs=[['Trailer','Trailers'],['Straight truck','Straight trucks']].filter(t=>U.some(u=>u.type===t[0]&&u.hr.length)).map(t=>[t[1],hue(t[0]),hrRate(U,t[0])]);
+ const top=act.map(u=>({u,v:kmSum(u,a,b)})).sort((x,y)=>y.v-x.v);
+ const ch=prev?Math.round((tot/prev-1)*100):null;
+ return `<div class="tiles">
+ <div class="card tile"><h2>KM driven</h2><div class="n">${nf(tot)} <small>km</small></div><p class="sub">${fd(a)} to ${fd(b,1)}${ch==null?'':`. ${ch===0?'Same as':(ch>0?'Up ':'Down ')+Math.abs(ch)+'% from'} the ${n} days before`}</p></div>
+ <div class="card tile"><h2>KM per truck</h2><div class="n">${act.length?nf(Math.round(tot/act.length)):'0'} <small>km</small></div><p class="sub">${act.length} trucks posted KM in these dates</p></div>
+ <div class="card tile"><h2>Reefer hours run</h2><div class="n">${nf(ht)} <small>h</small></div><p class="sub">Last reading, ${fd(ld,1)}. ${hl.length} units, mostly since ${fd(pd)}</p></div>
+ <button class="card tile" data-go="look"><h2>Needs a look</h2><div class="n">${bad.length}</div><p class="sub">Readings that don't fit, last 30 days</p></button>
+ </div>
+ <section class="card"><div class="head"><h2>${weekly?'Fleet KM per week':'Fleet KM per day'}</h2>${legend(series)}</div>${tot?stacked(cols,series,'km','Fleet KM'):'<p class="empty">No KM for these units in these dates.</p>'}</section>
+ <div class="two"><section class="card"><div class="head"><h2>KM by truck</h2><p class="sub">${fd(a)} to ${fd(b)}</p></div>${top.length?hbars(top,'km'):'<p class="empty">No trucks in this selection.</p>'}
+ ${quiet.length?`<p class="sub" style="margin-top:12px">No KM posted for more than 3 days: ${quiet.map(u=>`${ub(u)} (${fd(u.km.at(-1)[0])})`).join(', ')}</p>`:''}</section>
+ <div style="display:grid;gap:12px;align-content:start"><section class="card"><div class="head"><h2>Reefer hours per unit per day</h2>${legend(hs)}</div>${hs.length?lines(D.reeferDates,hs,'h a day','Average reefer hours per unit per day at each reading date'):'<p class="empty">No reefer readings in this selection.</p>'}</section>
+ <section class="card"><div class="head"><h2>Most reefer hours</h2><p class="sub">Since the reading before ${fd(ld)}</p></div>${hl.length?hbars(hl.map(x=>({u:x.u,v:x.h.v})).sort((x,y)=>y.v-x.v).slice(0,20),'h'):'<p class="empty">No reefer readings in this selection.</p>'}</section></div></div>`}
+const cell=(x,note)=>{if(!x)return `<td>${note?`<small>${esc(note)}</small>`:''}</td>`;const [,v,df,f]=x,t=f?tip(`<div>${WHY[f]}</div><div>Not counted</div>`):'';
+ const dt=df==null?(f?'⚠ check':'–'):nf(df),m=st.show;return `<td${f?' class="f"':''}${t}>${m==='diff'?dt:m==='read'?nf(v):`${nf(v)}<small>${df==null?dt:'+'+dt}</small>`}</td>`};
+function vKm(){const U=pick().filter(u=>isTruck(u)&&u.km.length),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
+ if(!U.length)return '<p class="empty">No trucks in this selection.</p>';
+ const M=U.map(u=>[u,new Map(u.km.map(x=>[x[0],x]))]);
+ return `<p class="sub" style="margin-bottom:10px">Newest day first. The small number is the KM since the truck's last reading, shown on the day it was posted, same as the tracker.</p><div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>${ds.map(d=>`<th>${fd(d)}</th>`).join('')}</tr></thead><tbody>${M.map(([u,m])=>`<tr><td>${ub(u)}</td><td><b>${nf(kmSum(u,a,b))}</b></td>${ds.map(d=>cell(m.get(d))).join('')}</tr>`).join('')}
+ <tr class="tot"><td>Fleet</td><td>${nf(U.reduce((s,u)=>s+kmSum(u,a,b),0))}</td>${ds.map(d=>`<td>${nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))}</td>`).join('')}</tr></tbody></table></div>`}
+function vReefer(){const U=pick().filter(u=>u.hr.length||Object.keys(u.notes).length),ds=[...D.reeferDates].reverse();
+ if(!U.length)return '<p class="empty">No units with reefer hours in this selection.</p>';
+ const M=U.map(u=>[u,new Map(u.hr.map(x=>[x[0],x])),u.hr.reduce((s,x)=>s+(x[2]||0),0)]);
+ return `<p class="sub" style="margin-bottom:10px">Newest reading first, from dispatch's reefer hours sheet. The small number is the hours since the unit's last good reading.</p><div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th>Since ${fd(ds.at(-1))}</th>${ds.map(d=>`<th>${fd(d)}</th>`).join('')}</tr></thead><tbody>${M.map(([u,m,t])=>`<tr><td>${ub(u)}</td><td class="l o">${u.type}</td><td><b>${nf(t)}</b></td>${ds.map(d=>cell(m.get(d),u.notes[d])).join('')}</tr>`).join('')}
+ <tr class="tot"><td>Fleet</td><td></td><td>${nf(M.reduce((s,x)=>s+x[2],0))}</td>${ds.map(d=>`<td>${nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))}</td>`).join('')}</tr></tbody></table></div>`}
+function vUnits(){const U=pick(),b=D.to;return `<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th class="l">Status</th><th>Odometer</th><th>KM, 7 days</th><th>KM, 30 days</th><th>Reefer hours</th><th>Last run</th></tr></thead><tbody>${U.map(u=>{const k=lastGood(u.km),h=lastGood(u.hr),l=hrLast(u);
+ return `<tr><td>${ub(u)}</td><td class="l">${u.type}</td><td class="l">${chip(u)}</td><td>${k?`${nf(k[1])}<small>${fd(k[0],1)}</small>`:''}</td><td>${k?nf(kmSum(u,add(b,-6),b)):''}</td><td>${k?nf(kmSum(u,add(b,-29),b)):''}</td><td>${h?`${nf(h[1])}<small>${fd(h[0],1)}</small>`:''}</td><td>${l?`${nf(l.v)} h<small>since ${fd(l.since)}</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${status?'':'<p class="sub" style="margin-top:10px">Truck status could not be loaded from the fleet site.</p>'}`}
+function flagged(){const o=[];for(const u of D.units)for(const [k,arr] of [['KM',u.km],['Reefer hours',u.hr]])arr.forEach((x,i)=>{if(x[3])o.push({u,k,d:x[0],v:x[1],f:x[3],p:prevGood(u,arr,i),n:arr.slice(i+1).find(y=>!y[3])})});return o.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0)}
+function vLook(){const U=pick(),L=flagged().filter(x=>U.includes(x.u)&&(st.look==='all'||x.d>=add(D.to,-29))),r=x=>x?`${nf(x[1])}<small>${fd(x[0],1)}</small>`:'';
+ return `<div class="filters"><div class="seg">${[['30','Last 30 days'],['all','All']].map(([k,l])=>`<button data-look="${k}" aria-pressed="${st.look===k}">${l}</button>`).join('')}</div><p class="sub">These readings are shown but not counted. Correct them in the Excel files and they clear at the next update.</p></div>
+ ${L.length?`<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">What</th><th>Date</th><th>Reading</th><th>Good reading before</th><th>Good reading after</th><th class="l">Why</th></tr></thead><tbody>${L.map(x=>`<tr><td>${ub(x.u)}</td><td class="l">${x.k}</td><td>${fd(x.d,1)}</td><td><b>${nf(x.v)}</b></td><td>${r(x.p)}</td><td>${r(x.n)}</td><td class="l">${WHY[x.f]}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing to check here.</p>'}`}
+function openUnit(id){const u=D.units.find(x=>x.id===id);if(!u)return;const b=D.to,a=add(b,-59),k=lastGood(u.km),h=lastGood(u.hr),{cols}=kmCols([u],a,b),hg=u.hr.filter(x=>!x[3]),bad=flagged().filter(x=>x.u===u);
+ $('dlg').innerHTML=`<button class="x" data-close>Close</button><h2 style="font-size:20px">Unit ${u.id}</h2><p class="sub">${u.type} ${chip(u)}</p>
+ <div class="tiles" style="margin:14px 0 0">${k?`<div class="card tile"><h2>Odometer</h2><div class="n">${nf(k[1])}</div><p class="sub">${fd(k[0],1)}</p></div><div class="card tile"><h2>KM, last 30 days</h2><div class="n">${nf(kmSum(u,add(b,-29),b))}</div><p class="sub">${nf(kmSum(u,add(b,-6),b))} in the last 7 days</p></div>`:''}${h?`<div class="card tile"><h2>Reefer hours</h2><div class="n">${nf(h[1])}</div><p class="sub">${fd(h[0],1)}</p></div>`:''}</div>
+ ${k?`<h3>KM per day, last 60 days</h3>${cols.some(c=>c.v[0]>0)?stacked(cols,[['KM',hue(u.type)]],'km','KM per day'):'<p class="empty">No KM in the last 60 days.</p>'}`:''}
+ ${hg.length>1?`<h3>Reefer hours a day</h3>${meter(hg,hue(u.type))}`:''}
+ ${Object.keys(u.notes).length?`<h3>Notes on the reefer sheet</h3><p class="sub">${Object.entries(u.notes).map(([d,n])=>`${fd(d)}: ${esc(n)}`).join(' · ')}</p>`:''}
+ ${bad.length?`<h3>Readings not counted</h3><p class="sub">${bad.slice(0,12).map(x=>`${fd(x.d,1)}: ${nf(x.v)} ${x.k==='KM'?'km':'h'}`).join(' · ')}${bad.length>12?` · and ${bad.length-12} more`:''}</p>`:''}
+ ${!k&&!h?'<p class="empty">No KM or reefer hours for this unit yet.</p>':''}`;if(!$('dlg').open)$('dlg').showModal()}
+function meter(g,c){const xs=g.slice(1).map(x=>x[0]);return lines(xs,[['since the reading before',c,g.slice(1).map((x,i)=>Math.round((x[1]-g[i][1])/Math.max(1,gap(g[i][0],x[0]))*10)/10)]],'h a day','Reefer hours per day at each reading',740)+'<p class="sub">Average hours a day between readings.</p>'}
+
+/* ---------- page ---------- */
+function filters(){const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(st[k])===String(v)}">${l}</button>`).join('')}</div>`,dates=st.tab==='overview'||st.tab==='km',[a,b]=span();
+ $('filters').innerHTML=(dates?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+`<label>From <input type="date" id="f1" value="${a}" min="${D.kmFrom}" max="${D.to}"></label><label>To <input type="date" id="f2" value="${b}" min="${D.kmFrom}" max="${D.to}"></label>`:'')
+ +`<select id="ty" aria-label="Unit type"><option value="">All types</option>${TYPES.map(t=>`<option value="${t[0]}"${st.type===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><input id="q" type="search" inputmode="numeric" placeholder="Unit number" aria-label="Unit number" size="12" value="${esc(st.q)}">`
+ +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']]):'')}
+function render(keep){tips.length=0;$('tip').hidden=true;$('nav').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-go="${k}" aria-selected="${st.tab===k}">${l}</button>`).join('');if(!keep)filters();
+ $('main').innerHTML={overview:vOverview,km:vKm,reefer:vReefer,units:vUnits,look:vLook}[st.tab]()}
+addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target===$('dlg'))$('dlg').close();return}const d=t.dataset;
+ if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.go){location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='days'?+d.v:d.v;render()}});
+addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
+addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D){st.tab=h;render()}});
+(async()=>{try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
+ D.to=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
+ $('asof').textContent=`KM to ${fd(D.to,1)}${D.chatTo&&D.chatTo>D.trackerTo?` (after ${fd(D.trackerTo)} from the WhatsApp chat, not in the tracker yet)`:''}. Reefer hours to ${fd(D.reeferDates.at(-1),1)}. Updated ${new Date(D.built).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+ const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.tab=h;render();
+ try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
+})();
+</script>
+</body>
+</html>
