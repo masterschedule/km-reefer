@@ -56,19 +56,24 @@ tr.tot td{position:sticky;bottom:0;background:var(--wash);font-weight:600;border
 #tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px}#tip b{font-variant-numeric:tabular-nums}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(780px,94vw);max-height:90vh}dialog::backdrop{background:#0007}
 dialog .x{float:right;border:1px solid var(--line);background:none;border-radius:8px;padding:5px 11px;cursor:pointer}
+.acts{margin-left:auto;display:flex;gap:8px;align-self:center}.btn{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit}.btn:hover{border-color:var(--ink2)}.btn.main{background:var(--ink);color:var(--card);border-color:var(--ink)}.btn:disabled{opacity:.6}.bad{color:var(--bad)}.bad:empty{display:none}
+[hidden]{display:none!important}#asof{flex:1 1 320px}.btn{position:relative}.fi{position:absolute;inset:0;opacity:0;width:100%;height:100%;pointer-events:none}.btn:focus-within{outline:2px solid var(--s1);outline-offset:2px}
+.iform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.iform label,.iform p{flex-basis:100%}.iform input{flex:1;min-width:180px;border:1px solid var(--line);background:var(--page);border-radius:8px;padding:7px 10px}
+@media(max-width:860px){.acts{margin:6px 0 0;width:100%}.acts .btn{flex:1}}
 dialog h3{font-size:14px;margin:18px 0 8px}
 .empty{color:var(--ink2);padding:18px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>KM and Reefer Hours</h1><p class="sub" id="asof">Loading…</p></header>
+<header><h1>KM and Reefer Hours</h1><p class="sub" id="asof">Loading…</p><div class="acts"><button class="btn" id="bchat">Import KM chat</button><button class="btn" id="breefer">Check reefer hours</button></div></header>
 <nav role="tablist" id="nav"></nav>
 <div class="filters" id="filters"></div>
 <main id="main"></main>
 </div>
 <div id="tip" hidden></div>
 <dialog id="dlg"></dialog>
+<script src="core.js?v=2"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -195,12 +200,14 @@ addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.targ
 addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
 addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D){st.tab=h;render()}});
-(async()=>{try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
- D.to=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
- $('asof').textContent=`KM to ${fd(D.to,1)}${D.chatTo&&D.chatTo>D.trackerTo?` (after ${fd(D.trackerTo)} from the WhatsApp chat, not in the tracker yet)`:''}. Reefer hours to ${fd(D.reeferDates.at(-1),1)}. Updated ${new Date(D.built).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+function stamp(){D.to=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
+ $('asof').textContent=`KM to ${fd(D.to,1)}${D.chatTo&&D.chatTo>D.trackerTo?` (after ${fd(D.trackerTo)} from the WhatsApp chat, not in the tracker yet)`:''}. Reefer hours to ${fd(D.reeferDates.at(-1),1)}. Updated ${new Date(D.built).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;}
+addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved();try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
+ applySaved(await saved);stamp();
  const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.tab=h;render();
  try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
-})();
+});
 </script>
+<script src="import.js?v=2"></script>
 </body>
 </html>
