@@ -39,6 +39,9 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .tile:hover{transform:translateY(-2px);box-shadow:9px 13px 24px #0000002b,-5px -5px 12px #fff,inset 1px 1px 1px #fff}
 .tile .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.tile .pic svg{width:100%;height:100%;overflow:visible}
 .tile .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:8px;font-size:15px}.tile .cap b{font-size:19px;font-weight:650;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}.tile .cap b small{font-size:13px;font-weight:500}
+.wk{width:100%;height:100%;max-height:250px;display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:clamp(2px,.7vh,7px) 5px;place-items:center;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.wk span{font-size:11px;line-height:1.2}.wk em{font-style:normal;justify-self:start;white-space:nowrap;margin-right:3px}.wk b,.wk .wt{justify-self:end;margin-left:5px}.wk b{font-weight:550;color:var(--ink)}.wk b.on{font-weight:700;color:var(--s1)}
+.wk i{aspect-ratio:1;height:100%;max-height:30px;max-width:100%;border-radius:28%;background:linear-gradient(135deg,#fdfdfd,#cfcfd3);box-shadow:1px 3px 5px #00000030}.wk i.fut{opacity:.45}.wk u{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(135deg,#5f7dff,#2340cf)}
 .tile .when{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile svg text{fill:var(--ink2);font-size:10px}.tile svg text.mid{fill:var(--ink);font-size:26px;font-weight:600}
 .soft{filter:drop-shadow(1.5px 2.5px 2px #0000003d)}
@@ -99,7 +102,8 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
 .tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
-.race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(4){display:none}
+.grid{grid-template-rows:1.55fr repeat(3,minmax(0,1fr));gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.tile:nth-child(1){grid-column:1/-1}.tile:nth-child(3){display:none}.wk i{max-height:19px}
+.race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(n+3){display:none}
 .offs ul{grid-template-columns:1fr;max-height:264px;overflow:auto}}
 </style>
 </head>
@@ -195,11 +199,11 @@ const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 const pic=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>';
 function pBars(cols){const W=220,H=130,m=Math.max(...cols.map(c=>c.v),1),bw=W/cols.length,w=Math.min(20,bw*.62),ev=Math.ceil(cols.length/7);
  return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
-function pHeat(day){const end=D.to,wd=new Date(T(end)).getUTCDay(),start=add(end,-28-wd),c=22,g=5,m=Math.max(...Object.values(day),1);let s='';
- 'SMTWTFS'.split('').forEach((l,i)=>s+='<text x="'+(i*(c+g)+c/2)+'" y="9" text-anchor="middle">'+l+'</text>');
- for(let i=0;i<35;i++){const d=add(start,i),v=day[d]||0,x=(i%7)*(c+g),y=14+Math.floor(i/7)*(c+g),fut=d>end,o=v?.22+.78*v/m:0;
-  s+='<g'+(fut?'':tip(row(nf(v)+' km',new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}))))+'><rect class="soft" x="'+x+'" y="'+y+'" width="'+c+'" height="'+c+'" rx="6" fill="url(#gl)"'+(fut?' opacity=".45"':'')+'/>'+(o?'<rect class="cell" style="--i:'+i+'" x="'+x+'" y="'+y+'" width="'+c+'" height="'+c+'" rx="6" fill="url(#gb)" fill-opacity="'+o.toFixed(2)+'"/>':'')+'</g>'}
- return pic(184,146,s)}
+function pWeeks(day,sun,a,b){const end=D.to,m=Math.max(...Object.values(day),1);let k=0,s='<span></span>'+'SMTWTFS'.split('').map(l=>'<span>'+l+'</span>').join('')+'<span class="wt">Week</span>';
+ for(let y=add(sun,-28);y<=sun;y=add(y,7)){const z=add(y,6),on=y>=a&&y<=b;let v=0;s+='<em>'+fd(y)+'</em>';
+  for(let d=y;d<=z;d=add(d,1)){const x=day[d]||0,fut=d>end;v+=x;s+='<i'+(fut?' class="fut"':tip(row(nf(x)+' km',new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}))))+'>'+(x?'<u class="cell" style="--i:'+k+';opacity:'+(.22+.78*x/m).toFixed(2)+'"></u>':'')+'</i>';k++}
+  s+='<b'+(on?' class="on"':'')+tip(row(nf(v)+' km','Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>end?', so far':'')))+'>'+nf(v)+'</b>'}
+ return '<span class="wk">'+s+'</span>'}
 function pDonut(parts,center){const t=parts.reduce((s,p)=>s+p.v,0)||1;let a=0,s='<circle class="soft" cx="65" cy="65" r="63" fill="url(#gl)"/><circle cx="65" cy="65" r="46" fill="none" stroke="#dcdcdf" stroke-width="15"/>';
  for(const p of parts){const n=p.v/t*100;if(n<=0)continue;const gapp=parts.filter(q=>q.v>0).length>1?5:0;s+='<circle class="arc soft" cx="65" cy="65" r="46" fill="none" stroke="'+p.c+'" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="'+Math.max(.1,n-gapp-(gapp?0:.01))+' 100" transform="rotate('+(-90+(a+gapp/2)*3.6)+' 65 65)"'+tip(row(p.tx,p.n,p.c))+'/>';a+=n}
  return pic(130,130,s+'<text class="mid" x="65" y="74" text-anchor="middle">'+center+'</text>')}
@@ -215,21 +219,21 @@ function pLine(xs,ser){const W=220,H=130,m=Math.max(...ser.flatMap(z=>z.v.map(v=
 const pRace=(L,c)=>{const m=Math.max(...L.map(x=>x.v),1);return '<div class="race">'+L.map((x,i)=>'<div><b>'+x.u.id+'</b><i class="gx" style="--i:'+i+';width:'+Math.max(4,x.v/m*100)+'%;background:linear-gradient(135deg,'+(i?(i%2?'#55565b,#2a2b2e':'#c4c5ca,#8f9096'):c)+')"></i><span>'+nf(x.v)+'</span></div>').join('')+'</div>'};
 function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,now=D.to,sun=add(now,-new Date(T(now)).getUTCDay()),a=n===1?add(sun,-7):n?add(sun,7-n):sun,b=n===1?add(sun,-1):now,cols=[];
  const day={};for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[2];
- for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6);let v=0;for(let d=y;d<=z;d=add(d,1))v+=day[d]||0;cols.push({v,on:n<2?y===a:y===sun,l:fd(y),t:'Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>now?', so far':'')})}
+ for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6),K=tr.map(u=>kmSum(u,y,z)).filter(v=>v>0),v=K.length?Math.round(K.reduce((s,x)=>s+x,0)/K.length):0;cols.push({v,on:n<2?y===a:y===sun,l:fd(y),t:'a truck, '+K.length+' trucks. '+fd(y)+' to '+fd(z,1)+(z>now?', so far':'')})}
  const tot=tr.reduce((s,u)=>s+kmSum(u,a,b),0),by=t=>tr.filter(u=>u.type===t).reduce((s,u)=>s+kmSum(u,a,b),0),tk=by('Tractor'),sk=by('Straight truck'),vk=by('Van');
  const top=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4),hl=U.map(u=>({u,v:hrLast(u)?.v||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
  const rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),xs=D.reeferDates.slice(1),fl=tr.filter(u=>u.type!=='Van'),post=fl.filter(u=>u.km.length&&u.km.at(-1)[0]>=add(now,-2)).length;
- const off=D.off.filter(o=>o.d>=add(now,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,avg=Object.entries(day).filter(([d])=>d>=add(sun,-28)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b)+', '+b.slice(0,4),driven=tk+sk+vk||1;
+ const off=D.off.filter(o=>o.d>=add(now,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,drove=tr.filter(u=>kmSum(u,a,b)>0).length||1,per=nf(Math.round(tot/drove)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b)+', '+b.slice(0,4),driven=tk+sk+vk||1;
  const tiles=[
-  ['km','Fleet KM',nf(tot),'var(--s1)',pBars(cols),nf(tot)+' km from '+fd(a)+' to '+fd(b),rg],
-  ['km','Daily KM',nf(Math.round(avg.reduce((s,x)=>s+x[1],0)/(avg.length||1)))+'<small> a day</small>','var(--s1)',pHeat(day),'Average kilometres a day, '+to(add(sun,-28),now),to(add(sun,-28),now)],
+  ['km','Daily KM',nf(tot),'var(--s1)',pWeeks(day,sun,a,b),'Fleet total '+nf(tot)+' km, '+rg,rg],
+  ['km','KM per truck',per,'var(--s1)',pBars(cols),'Average '+per+' km for each of '+drove+' trucks that drove, '+rg,rg],
   ['km','KM by type',Math.round(tk/driven*100)+'%<small> tractors</small>','var(--s1)',pDonut([{v:tk,n:'Tractors',tx:nf(tk)+' km',c:'var(--s1)'},{v:sk,n:'Straight trucks',tx:nf(sk)+' km',c:'var(--s2)'}],Math.round(tk/driven*100)+'%'),'Share of KM by truck type, '+rg,rg],
   ['km','Most KM',top[0]?top[0].u.id:'','var(--s1)',pRace(top,'#5f7dff,#2340cf'),'Trucks with the most KM, '+rg,rg],
   ['reefer','Reefer hours',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(xs.at(-1))+' reading','Average a day at '+fd(xs.at(-1))],
   ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours from their reading before to '+fd(xs.at(-1)),'Since last good reading'],
-  ['km','Trucks posting',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(now,-2),now)],
+  ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(now,-2),now)],
   ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days',to(add(now,-29),now)]];
- return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1]+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
+ return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1].replace(/<[^>]+>/g,'')+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
 
 /* ---------- status from the fleet site ---------- */
 const ST={oos:['Out of service','var(--bad)'],minor:['Minor issue','var(--warn)'],min:['Minor issue','var(--warn)'],shop:['In shop','var(--warn)'],sto:['Storage','var(--ink2)']};
