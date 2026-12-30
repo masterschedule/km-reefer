@@ -83,6 +83,12 @@ td.fk{color:var(--ink2)}.mini{padding:5px 13px;font-size:13px}
 .head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}
 .hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.06;outline:none}
+.charts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:14px}.charts.solo{grid-template-columns:minmax(0,1fr)}
+.card{min-width:0;border-radius:22px;padding:13px 18px 12px;background:linear-gradient(145deg,#f8f8f8,#e9e9eb);box-shadow:var(--up);display:flex;flex-direction:column}
+.card .ct{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;justify-content:space-between;margin-bottom:8px}.card h2{font-size:15px}.card .when{font-size:12.5px;color:var(--ink2)}
+.rank{flex:1 1 0;min-height:168px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;scrollbar-width:thin}
+.rank button{flex:none;display:grid;grid-template-columns:34px 1fr 52px;gap:10px;align-items:center;border:0;background:none;border-radius:9px;padding:4px 6px;cursor:pointer;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}.rank button:hover{background:#0000000d}.rank b{font-weight:600}.rank button>span:last-child{text-align:right}
+.rank i{display:block;height:11px;border-radius:99px;box-shadow:1px 2px 4px #00000030,inset 0 1px 1px #ffffff66;transform-origin:left;min-width:3px}
 .scroll{overflow:auto;max-height:72vh;border-radius:20px;background:var(--card);box-shadow:var(--up)}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 11px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
@@ -108,7 +114,8 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
 .tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
-.grid{grid-template-rows:1.55fr repeat(3,minmax(0,1fr));gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.ftog{display:inline-block}.fold:not(.open)>:not(.ftog){display:none}.fold>.ftog{flex-basis:100%;font-size:14px}.offs .pre{display:none}.offs{padding:12px 14px}.offs h2{font-size:15px}.tile:nth-child(1){grid-column:1/-1}.tile:nth-child(3){display:none}.wk i{max-height:19px}
+.grid{grid-template-rows:1.55fr repeat(3,minmax(0,1fr));gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.ftog{display:inline-block}.fold:not(.open)>:not(.ftog){display:none}.charts{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 8px;padding:2px 12px 14px;scrollbar-width:none}.card{flex:0 0 91%;scroll-snap-align:center;padding:12px 14px 10px}.charts.solo .card{flex-basis:100%}
+.fold>.ftog{flex-basis:100%;font-size:14px}.offs .pre{display:none}.offs{padding:12px 14px}.offs h2{font-size:15px}.tile:nth-child(1){grid-column:1/-1}.tile:nth-child(3){display:none}.wk i{max-height:19px}
 .race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(n+3){display:none}
 .offs ul{grid-template-columns:1fr;max-height:264px;overflow:auto}}
 </style>
@@ -134,7 +141,7 @@ const TYPES=[['Tractor','Tractors','var(--s1)'],['Straight truck','Straight truc
 const hue=t=>TYPES.find(x=>x[0]===t)?.[2]||'var(--ink2)';
 const TABS=[['overview','Overview'],['km','Daily KM'],['reefer','Reefer hours'],['units','Units'],['look','Numbers to check']];
 let D,status=null,anim=true;
-const st={tab:'overview',flags:false,fopen:false,sort:['id',1],ov:1,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
+const st={tab:'overview',charts:(()=>{try{return localStorage.getItem('km_charts')!=='0'}catch(e){return true}})(),flags:false,fopen:false,sort:['id',1],ov:1,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
 
 /* ---------- numbers ---------- */
 const isTruck=u=>u.type!=='Trailer';
@@ -178,21 +185,21 @@ const row=(v,l,c)=>`<div>${c?`<i style="background:${c}"></i>`:''}<b>${v}</b><sp
 /* ---------- charts ---------- */
 const nice=m=>{if(m<=0)return 1;const p=10**Math.floor(Math.log10(m));return [1,2,4,6,8,10].map(k=>k*p).find(k=>k>=m)};
 function axes(W,H,L,B,Tp,max){let s='';for(let i=0;i<=4;i++){const v=max*i/4,y=Tp+(H-Tp-B)*(1-i/4);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(${i?'--grid':'--line'})"/><text x="${L-8}" y="${y+4}" text-anchor="end">${v.toLocaleString('en-CA',{maximumFractionDigits:2})}</text>`}return s}
-function stacked(cols,series,unit,label,W=1240){ // cols: {key,lab,title,v:[..]}
- const H=W<1000?230:270,L=58,B=26,Tp=10,max=nice(Math.max(...cols.map(c=>c.v.reduce((a,b)=>a+b,0)),1)),bw=(W-L)/cols.length,w=Math.min(24,bw-2),Y=v=>(H-Tp-B)*v/max;
+function stacked(cols,series,unit,label,W=1240,HH){ // cols: {key,lab,title,v:[..]}
+ const H=HH||(W<1000?230:270),L=58,B=26,Tp=10,max=nice(Math.max(...cols.map(c=>c.v.reduce((a,b)=>a+b,0)),1)),bw=(W-L)/cols.length,w=Math.min(24,bw-2),Y=v=>(H-Tp-B)*v/max;
  let s=axes(W,H,L,B,Tp,max),every=Math.ceil(cols.length/(W/112));
- cols.forEach((c,i)=>{let y=H-B;const x=L+i*bw+(bw-w)/2,top=c.v.findLastIndex(v=>v>0);
+ cols.forEach((c,i)=>{s+='<g class="gy" style="--i:'+(i/cols.length*10).toFixed(1)+'">';let y=H-B;const x=L+i*bw+(bw-w)/2,top=c.v.findLastIndex(v=>v>0);
   c.v.forEach((v,k)=>{if(v<=0)return;const h=Math.max(1,Y(v)-(k<top?2:0)),r=k===top?Math.min(4,h,w/2):0;y-=Y(v);const yy=y+(k<top?2:0);
    s+=`<path d="M${x},${yy+h}V${yy+r}q0,-${r} ${r},-${r}h${w-2*r}q${r},0 ${r},${r}V${yy+h}z" fill="${series[k][1]}"/>`});
-  if(i%every===0)s+=`<text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle">${esc(c.lab)}</text>`;
+  s+='</g>';if(i%every===0)s+=`<text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle">${esc(c.lab)}</text>`;
   s+=`<rect class="hit" x="${L+i*bw}" y="${Tp}" width="${bw}" height="${H-Tp-B}"${tip(`<div>${esc(c.title)}</div>`+row(nf(c.v.reduce((a,b)=>a+b,0))+' '+unit,'total')+(series.length>1?series.map((z,k)=>row(nf(c.v[k])+' '+unit,z[0],z[1])).join(''):''))}/>`});
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
-function lines(xs,series,unit,label,W=600){ // xs dates, series [name,color,[v|null]]
- const H=250,L=48,B=26,Tp=10,R=12,max=nice(Math.max(...series.flatMap(z=>z[2].map(v=>v??0)),1)),t0=T(xs[0]),t1=T(xs.at(-1)),X=d=>L+6+(W-L-R-6)*(t1>t0?(T(d)-t0)/(t1-t0):.5),Y=v=>Tp+(H-Tp-B)*(1-v/max);
+function lines(xs,series,unit,label,W=600,HH){ // xs dates, series [name,color,[v|null]]
+ const H=HH||250,L=48,B=26,Tp=10,R=12,max=nice(Math.max(...series.flatMap(z=>z[2].map(v=>v??0)),1)),t0=T(xs[0]),t1=T(xs.at(-1)),X=d=>L+6+(W-L-R-6)*(t1>t0?(T(d)-t0)/(t1-t0):.5),Y=v=>Tp+(H-Tp-B)*(1-v/max);
  let s=axes(W,H,L,B,Tp,max),lx=-99;
  xs.forEach(d=>{if(X(d)-lx>62&&X(d)<W-14){lx=X(d);s+=`<text x="${lx}" y="${H-7}" text-anchor="middle">${fd(d)}</text>`}});
  for(const [n,c,v] of series){let p='',on=false;xs.forEach((d,i)=>{if(v[i]==null)return;p+=(on?'L':'M')+X(d).toFixed(1)+','+Y(v[i]).toFixed(1);on=true});
-  s+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;if(xs.length<40)xs.forEach((d,i)=>{if(v[i]!=null)s+=`<circle cx="${X(d)}" cy="${Y(v[i])}" r="4" fill="${c}" stroke="var(--card)" stroke-width="2"/>`})}
+  s+=`<path class="draw" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;if(xs.length<40)xs.forEach((d,i)=>{if(v[i]!=null)s+=`<circle class="fade" cx="${X(d)}" cy="${Y(v[i])}" r="4" fill="${c}" stroke="var(--card)" stroke-width="2"/>`})}
  xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:L,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+=`<rect class="hit" x="${a}" y="${Tp}" width="${Math.max(1,b-a)}" height="${H-Tp-B}"${tip(`<div>${fd(d,1)}</div>`+series.map(z=>row(z[2][i]==null?'–':nf(z[2][i])+' '+unit,z[0],z[1])).join(''))}/>`});
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
 function kmCols(U,a,b){const weekly=gap(a,b)>62,ty=TYPES.filter(t=>U.some(u=>u.type===t[0]&&u.km.length)),cols=[];
@@ -259,6 +266,19 @@ function strip(L,where,extra,short){const w=L.length===1?'number looks':'numbers
  return '<section class="offs'+(open==='now'?' fresh':'')+'"><div class="top"><h2><button class="tog" data-flags aria-expanded="'+!!open+'">'+(L.length?'<span>⚠ '+L.length+'</span> '+w+' off, '+where:'Every number fits, '+where)+'</button></h2>'+(open?'':'<p class="sub pre">'+[ids.slice(0,12).join(', ')+(ids.length>12?' and '+(ids.length-12)+' more':''),short].filter(Boolean).join(' · ')+'</p>')+(L.length?'<div class="seg"><button data-only="" aria-pressed="'+!st.only+'">All units</button><button data-only="1" aria-pressed="'+st.only+'">Only these units</button></div>':'')+'</div>'
  +(!open?'':(L.length?'<ul>'+L.slice(0,9).map((o,i)=>'<li style="--i:'+i+'"><button class="off '+o.lvl+'" data-find="'+o.k+o.u.id+o.d+'"><b>'+o.u.id+' · '+nf(o.v)+'</b><em>'+fd(o.d)+'</em><span>'+(o.lvl==='bad'?'⚠ ':'▲ ')+esc(o.why)+'</span></button></li>').join('')+'</ul>'+(L.length>9?'<p class="sub"><button class="u" data-go="look">See all '+L.length+'</button></p>':''):'')
  +(extra?'<p class="sub">'+extra+'</p>':'')+'<p class="sub key"><span><i style="background:#f3a995"></i>⚠ Can\'t be right, not counted</span><span><i style="background:#f3cf80"></i>▲ Higher than usual, or a copy of another unit. Counted</span><span>✓ Checked by someone</span></p>')+'</section>'}
+/* ---------- charts on the two table tabs ---------- */
+const DARK={'var(--s1)':'#5f7dff,#2340cf','var(--s2)':'#55565b,#232427','var(--s3)':'#35cf8b,#0b8a51','var(--s4)':'#c4c5ca,#8f9096'};
+const key=S=>S.length>1?'<span class="when">'+S.map(z=>'<i style="background:'+z[1]+'"></i><span>'+z[0]+'</span>').join('')+'</span>':'';
+const wide=solo=>{const w=$('main').clientWidth;return Math.round(innerWidth<=860?w*(solo?1:.91)-28:(solo?w:(w-16)*2/3)-36)};
+const card=(h,side,body)=>'<section class="card"><div class="ct"><h2>'+h+'</h2>'+side+'</div>'+body+'</section>';
+function rank(X,unit){const m=Math.max(...X.map(x=>x.v),.1);return '<div class="rank">'+X.map((x,i)=>'<button data-u="'+x.u.id+'" title="'+x.u.id+', '+x.u.type+': '+nf(x.v)+' '+unit+'"><b>'+x.u.id+'</b><i class="gx" style="--i:'+Math.min(i,8)+';width:'+x.v/m*100+'%;background:linear-gradient(135deg,'+DARK[hue(x.u.type)]+')"></i><span>'+nf(x.v)+'</span></button>').join('')+'</div>'}
+const charts=c=>st.charts?'<div class="charts'+(anim?' anim':'')+(c.length<2?' solo':'')+'">'+c.join('')+'</div>':'';
+function kmCharts(A,a,b){if(!st.charts)return '';const {cols,weekly,series}=kmCols(A,a,b),X=A.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v),solo=X.length<2;if(!X.length)return '';
+ const S=series.map((s,i)=>[s,i]).filter(([,i])=>cols.some(c=>c.v[i]>0)),C=cols.map(c=>({...c,v:S.map(([,i])=>c.v[i])})),Z=S.map(([s])=>s),n=weekly?'KM by week, Sunday to Saturday':'KM each day';
+ return charts([card(n,key(Z)||'<span class="when">'+rng(a,b)+'</span>',stacked(C,Z,'km',n+', '+rng(a,b),wide(solo),182)),...(solo?[]:[card('KM by truck','<span class="when">'+rng(a,b)+'</span>',rank(X,'km'))])])}
+function hrCharts(A){if(!st.charts)return '';const xs=D.reeferDates.slice(1),L=D.reeferDates.at(-1),Z=TYPES.map(t=>[t[1],t[2],hrRate(A,t[0]).slice(1)]).filter(z=>z[2].some(v=>v!=null));if(!Z.length)return '';
+ const X=A.map(u=>{const l=hrLast(u);return l&&{u,v:Math.round(l.v/gap(l.since,L)*10)/10}}).filter(Boolean).sort((x,y)=>y.v-x.v),solo=X.length<2;
+ return charts([card('Reefer hours a day'+(A.length>1?', average per unit':''),key(Z)||'<span class="when">'+Z[0][0]+'</span>',lines(xs,Z,'h a day','Reefer hours a day at each reading',wide(solo),182)),...(solo?[]:[card('Hours a day by unit','<span class="when">'+fd(L,1)+' reading</span>',rank(X,'h a day'))])])}
 const only=(U,L)=>st.only&&L.length?U.filter(u=>L.some(o=>o.u===u)):U;
 const KMORDER=['Straight truck','Tractor','Van'],place=u=>(KMORDER.indexOf(u.type)+99)%99;
 function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length).sort((x,y)=>place(x)-place(y)||x.id.localeCompare(y.id,'en',{numeric:true})),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
@@ -267,14 +287,14 @@ function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length).sort((x,y)=>pla
  const sums=(name,G)=>'<td>'+name+'</td><td>'+nf(G.reduce((s,[u])=>s+kmSum(u,a,b),0))+'</td>'+ds.map(d=>'<td>'+nf(G.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join(''),part=st.only&&L.length;
  const groups=KMORDER.map(k=>[k,M.filter(([u])=>u.type===k)]).filter(g=>g[1].length),name={'Straight truck':'Straight<span class="wide"> trucks</span>',Tractor:'Tractors',Van:'Van'};
  return strip(L,rng(a,b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'',q.length?q.length+(q.length===1?' truck has':' trucks have')+' no KM in the last 3 days':'')
- +'<div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+groups.map(([k,G])=>(groups.length>1||!part?'<tr class="grp">'+(part?'<td>'+name[k]+'</td><td colspan="'+(ds.length+1)+'"></td>':sums(name[k],G))+'</tr>':'')+G.map(([u,m])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td><b>'+nf(kmSum(u,a,b))+'</b></td>'+ds.map(d=>cell(u,'km',m.get(d),d)).join('')+'</tr>').join('')).join('')
+ +kmCharts(A,a,b)+'<div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+groups.map(([k,G])=>(M.length>1&&(groups.length>1||!part)?'<tr class="grp">'+(part?'<td>'+name[k]+'</td><td colspan="'+(ds.length+1)+'"></td>':sums(name[k],G))+'</tr>':'')+G.map(([u,m])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td><b>'+nf(kmSum(u,a,b))+'</b></td>'+ds.map(d=>cell(u,'km',m.get(d),d)).join('')+'</tr>').join('')).join('')
  +(part||groups.length<2?'':'<tr class="tot">'+sums('Total',M)+'</tr>')+'</tbody></table></div><p class="sub note">Newest day first. The small number is the KM since the last reading, on the day it was posted.'+(D.chatTo&&D.chatTo>D.trackerTo?' Days after '+fd(D.trackerTo)+' come from the WhatsApp chat, not the tracker yet.':'')+'</p>'}
 function vReefer(){const A=pick().filter(u=>u.hr.length||Object.keys(u.notes).length),ds=[...D.reeferDates].reverse(),[l,p]=ds;
  if(!A.length)return '<p class="empty">No units with reefer hours in this selection.</p>';
  const all=D.off.filter(o=>o.k==='hr'&&A.includes(o.u)),L=all.filter(o=>o.d===l),U=only(A,L),miss=A.filter(u=>!u.hr.some(x=>x[0]===l)&&!u.notes[l]&&u.hr.some(x=>x[0]===p));
  const M=U.map(u=>[u,new Map(u.hr.map(x=>[x[0],x])),u.hr.reduce((s,x)=>s+(x[2]||0),0)]);
  return strip(L,fd(l)+' readings',[miss.length?'No reading on '+fd(l)+': '+miss.map(ub).join(', '):'',all.length>L.length?(all.length-L.length)+' older ones are marked in the table':''].filter(Boolean).join('. '),miss.length?'no reading for '+miss.map(u=>u.id).slice(0,6).join(', ')+(miss.length>6?' and more':''):'')
- +'<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th>Since '+fd(ds.at(-1))+'</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+M.map(([u,m,t])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td class="l o">'+u.type+'</td><td><b>'+nf(t)+'</b></td>'+ds.map(d=>cell(u,'hr',m.get(d),d,u.notes[d])).join('')+'</tr>').join('')
+ +hrCharts(A)+'<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th>Since '+fd(ds.at(-1))+'</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+M.map(([u,m,t])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td class="l o">'+u.type+'</td><td><b>'+nf(t)+'</b></td>'+ds.map(d=>cell(u,'hr',m.get(d),d,u.notes[d])).join('')+'</tr>').join('')
  +(st.only&&L.length?'':'<tr class="tot"><td>Total</td><td></td><td>'+nf(M.reduce((s,x)=>s+x[2],0))+'</td>'+ds.map(d=>'<td>'+nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join('')+'</tr>')+'</tbody></table></div><p class="sub note">Newest reading first, from the dispatch reefer hours sheet. The small number is the hours since the last good reading.</p>'}
 const issue=u=>status&&ST[status[u.id]]?ST[status[u.id]][0]:'';
 const UC=[['id','Unit',1],['type','Type',1,'l'],['st','Status',1,'l'],['odo','Odometer',-1],['k7','KM, 7 days',-1],['k30','KM, 30 days',-1],['hr','Reefer hours',-1],['run','Last run',-1]];
@@ -298,7 +318,7 @@ const seg=(k,o)=>'<div class="seg">'+o.map(([v,l])=>'<button data-set="'+k+'" da
 function filters(){const F=$('filters'),fold=st.tab==='km'||st.tab==='reefer';F.classList.toggle('fold',fold);F.classList.toggle('open',st.fopen);if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[0,'This week'],[1,'Last week'],[28,'4 weeks'],[91,'13 weeks']]);return}
  const [a,b]=span();F.innerHTML=(fold?'<button class="btn ftog" data-ftog aria-expanded="'+st.fopen+'">Filters: '+[st.tab==='km'?(st.days?(st.days===365?'1 year':st.days+' days'):rng(a,b)):'',st.type?TYPES.find(t=>t[0]===st.type)[1]:'all types',st.q?'unit '+esc(st.q):''].filter(Boolean).join(', ')+'</button>':'')+(st.tab==='km'?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+'<label>From <input type="date" id="f1" value="'+a+'" min="'+D.kmFrom+'" max="'+D.to+'"></label><label>To <input type="date" id="f2" value="'+b+'" min="'+D.kmFrom+'" max="'+D.to+'"></label>':'')
  +'<select id="ty" aria-label="Unit type"><option value="">All types</option>'+TYPES.map(t=>'<option value="'+t[0]+'"'+(st.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select><input id="q" type="search" inputmode="numeric" placeholder="Unit number" aria-label="Unit number" size="12" value="'+esc(st.q)+'">'
- +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']]):'')}
+ +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']])+'<button class="btn" data-charts aria-pressed="'+st.charts+'">'+(st.charts?'Hide':'Show')+' charts</button>':'')}
 /* the tab on screen, and the one that is on its way out */
 let shown=null,out=null;const pills={},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function slide(box,key,still){const b=box.querySelector('[aria-selected=true],[aria-pressed=true]');if(!b)return;const p=pills[key],l=b.offsetLeft,w=b.offsetWidth;pills[key]=[l,w];
@@ -317,7 +337,7 @@ function render(keep){clearTimeout(out);out=null;tips.length=0;$('tip').hidden=t
  anim=false;shown=st.tab}
 function findCell(c){let t=document.querySelector('td[data-c="'+c+'"]');if(!t)return;const s=t.closest('.scroll');s.scrollIntoView({block:'start',behavior:'smooth'});s.scrollTo({left:t.offsetLeft-s.clientWidth/2,top:t.offsetTop-s.clientHeight/2,behavior:'smooth'});t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse')}
 addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target===$('dlg'))$('dlg').close();return}const d=t.dataset;
- if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('flags'in d){st.flags=st.flags?false:'now';render(1);if(st.flags)st.flags=true}else if('ftog'in d){st.fopen=!st.fopen;filters();for(const s of document.querySelectorAll('#filters .seg'))slide(s,s.firstElementChild.dataset.set,1)}else if(d.sort){const c=UC.find(x=>x[0]===d.sort);st.sort=[d.sort,st.sort[0]===d.sort?-st.sort[1]:c[2]];render(1)}else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){const g=e.target.closest('[data-a]')?.dataset;if(g&&d.go==='km'){st.days=0;st.from=g.a<D.kmFrom?D.kmFrom:g.a;st.to=g.b}scrollTo(0,0);if(t.classList.contains('tile'))t.classList.add('picked');location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov';render()}});
+ if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('flags'in d){st.flags=st.flags?false:'now';render(1);if(st.flags)st.flags=true}else if('charts'in d){st.charts=!st.charts;try{localStorage.setItem('km_charts',st.charts?1:0)}catch(x){}anim=true;render()}else if('ftog'in d){st.fopen=!st.fopen;filters();for(const s of document.querySelectorAll('#filters .seg'))slide(s,s.firstElementChild.dataset.set,1)}else if(d.sort){const c=UC.find(x=>x[0]===d.sort);st.sort=[d.sort,st.sort[0]===d.sort?-st.sort[1]:c[2]];render(1)}else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){const g=e.target.closest('[data-a]')?.dataset;if(g&&d.go==='km'){st.days=0;st.from=g.a<D.kmFrom?D.kmFrom:g.a;st.to=g.b}scrollTo(0,0);if(t.classList.contains('tile'))t.classList.add('picked');location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov'||d.set==='days';render()}});
 addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
 addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D)go(h)});
