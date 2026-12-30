@@ -104,7 +104,10 @@ async function readReefer(bytes) {
     if (typeof v === 'number') { if (v > 0) (h[id] ??= {})[b.d] = v; }
     else if (v && !/^#|reefer hours/i.test(v)) (notes[id] ??= {})[b.d] = v.trim();
   }
-  return { h, notes, dates: [...new Set(blocks.map(b => b.d))].sort(), modified, odd };
+  // A new date column with no hours filled in yet is left out until someone enters a reading.
+  const used = new Set(Object.values(h).flatMap(o => Object.keys(o)));
+  if (!used.size) throw new Error('No reefer hours were found in this sheet.');
+  return { h, notes, dates: [...new Set(blocks.map(b => b.d))].filter(d => used.has(d)).sort(), modified, odd };
 }
 // Keeps the longest run of readings that never goes down and never rises more than 24 h a day (recent ones win ties).
 // The rest are listed as "needs a look" and are not counted.

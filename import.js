@@ -1,21 +1,21 @@
 'use strict';
 /* The two header buttons: Import KM chat, Check reefer hours.
    The chosen file is read in this browser and never uploaded. Only unit numbers, dates, KM, hours and the sheet's short
-   notes are saved, in the fleet site's database (document public/kmReefer), after signing in with the fleet team password.
+   notes are saved, and which odd numbers someone marked as checked, in the fleet site's database (document public/kmReefer), after signing in with the fleet team password.
    Anyone can read that document; only signed-in fleet users can write it. */
 const SAVED='https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/kmReefer';
 
 /* ---------- saved imports, put on top of data.json ---------- */
 async function loadSaved(){const usual=usualSheet(),s=await savedImports();return {...(s||{at:''}),usual:await usual}}
 async function savedImports(){try{const r=await fetch(SAVED,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const f=(await r.json()).fields||{};
- return {km:f.km?JSON.parse(f.km.stringValue):null,reefer:f.reefer?JSON.parse(f.reefer.stringValue):null,at:f.at?.stringValue||''}}catch(e){return null}}
+ return {km:f.km?JSON.parse(f.km.stringValue):null,reefer:f.reefer?JSON.parse(f.reefer.stringValue):null,checked:f.checked?JSON.parse(f.checked.stringValue):{},at:f.at?.stringValue||''}}catch(e){return null}}
 // The tracker always wins: imported KM only counts for days after the tracker's last date.
 function applyKm(km){for(const u of D.units){const n=km[u.id];if(!n)continue;const o=Object.fromEntries(u.km.map(x=>[x[0],x[1]]));let ch=false;
  for(const [d,v] of Object.entries(n))if(d>D.trackerTo&&typeof v==='number'){o[d]=v;ch=true;if(!D.chatTo||d>D.chatTo)D.chatTo=d}if(ch)u.km=KMR.kmRows(o)}}
 // The sheet is used whole, and only when it is newer than the one already shown.
 function applyReefer(s){if(!s||!s.dates?.length||(D.reeferModified&&s.modified<=D.reeferModified))return;D.reeferModified=s.modified;D.reeferDates=s.dates;
  for(const u of D.units){u.hr=KMR.hourRows(s.h[u.id]);u.notes=s.notes[u.id]||{}}}
-function applySaved(s){if(!s)return;if(s.km)applyKm(s.km);if(s.usual)applyReefer(s.usual);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
+function applySaved(s){D.checked=s?.checked||{};if(!s)return;if(s.km)applyKm(s.km);if(s.usual)applyReefer(s.usual);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
 
 /* ---------- sign-in and saving ---------- */
 let fb=null;
@@ -23,6 +23,8 @@ const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s
 async function connectFleet(){if(!fb){const g='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await script('https://masterschedule.github.io/burnac-fleet/firebase-config.js');await script(g+'app-compat.js');await Promise.all([script(g+'auth-compat.js'),script(g+'firestore-compat.js')]);
   if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);fb={auth:firebase.auth(),db:firebase.firestore()}}
  await new Promise(ok=>{const off=fb.auth.onAuthStateChanged(()=>{ok();setTimeout(()=>off(),0)})});return fb.auth.currentUser}
+async function saveChecked(part){const ref=fb.db.doc('public/kmReefer');return fb.db.runTransaction(async tx=>{const s=await tx.get(ref),c=s.exists&&s.data().checked?JSON.parse(s.data().checked):{},at=new Date().toISOString().slice(0,10);
+ for(const k of part.check)if(part.on)c[k]=at;else delete c[k];tx.set(ref,{checked:JSON.stringify(c)},{merge:true});return c})}
 async function saveShared(part){const ref=fb.db.doc('public/kmReefer'),at=new Date().toISOString();
  await fb.db.runTransaction(async tx=>{const s=await tx.get(ref),o={at};
   if(part.km){const all=s.exists&&s.data().km?JSON.parse(s.data().km):{},keep={};
@@ -89,7 +91,7 @@ function report(s,run){
   const any=add.length||chg.length||gone.length||newDates.length||notesCh;pending=!run&&any&&!older?{reefer:{h:s.h,notes:s.notes,dates:s.dates,modified:s.modified}}:null;
   if(run&&any&&!older){applyReefer(s);stamp();render()}
   show('Check reefer hours',`<p>Newest readings: <b>${fd(L,1)}</b>. Sheet last saved: <b>${when(s.modified)}</b></p>
-  ${run?`<p class="sub">From the usual link${run.at?` (last read ${when(run.at)})`:''}. It is read about every 10 minutes and goes on the dashboard by itself.</p>${run.ok===false?'<p class="bad">The last try to read the link failed. These are the hours from the last good one.</p>':''}`:'<p class="sub">From the file you chose.</p>'}
+  ${run?`<p class="sub">From the usual link${run.at?` (last read ${when(run.at)})`:''}.</p>${run.ok===false?'<p class="bad">The last try to read the link failed. These are the hours from the last good one.</p>':''}`:'<p class="sub">From the file you chose.</p>'}
   <p>${older?(run?'The page is already using a newer copy, from a file someone saved.':'This copy is older than the one the page already uses, so it cannot be saved.'):any?`${run?'Just added':'New in this file'}: <b>${plural(add.length,'reading')}</b>${newDates.length?` (new date${newDates.length>1?'s':''} ${newDates.map(d=>fd(d)).join(', ')})`:''}${chg.length?`, <b>${nf(chg.length)} changed</b>`:''}${gone.length?`, <b>${nf(gone.length)} removed</b>`:''}${!add.length&&!chg.length&&!gone.length&&!newDates.length?', and some notes changed':''}.`:'The dashboard has everything in this sheet.'}</p>
   ${chg.length||gone.length?tbl(['Unit','Date','Was','Now'],[...chg.map(x=>[x[0],fd(x[1],1),nf(x[2]),nf(x[3])]),...gone.map(x=>[x[0],fd(x[1],1),nf(x[2]),'blank'])]):''}
   <h3>Check these for ${fd(L)} (${odd.length})</h3>${odd.length?tbl(['Unit','Reading','Good reading before','Why'],odd):'<p class="sub">Every reading fits.</p>'}
@@ -101,13 +103,20 @@ function report(s,run){
 function openSheet(change){let l='';try{l=localStorage.getItem('reefer_link')||''}catch(e){}if(l&&!change){open(l,'_blank','noopener');return}
  $('isign').innerHTML=`<form id="ilink" class="iform"><label for="ilinkv">Paste the sheet's SharePoint link</label><input id="ilinkv" type="url" required placeholder="https://…sharepoint.com/…"><button class="btn main">Open</button><p class="sub">Kept in this browser only. It is not put on the public page.</p></form>`;$('ilinkv').focus()}
 
+const passForm=()=>{$('isign').innerHTML=`<form id="ipassf" class="iform"><label for="ipass">Fleet team password</label><input id="ipass" type="password" autocomplete="current-password" required><button class="btn main">Sign in and save</button><p class="sub">The same password as the fleet site. You stay signed in on this browser.</p></form>`;$('ipass').focus()};
 async function save(){const p=pending,b=$('isave');if(!p)return;b.disabled=true;b.textContent='Saving…';say('');
- try{if(!await connectFleet()){b.hidden=true;$('isign').innerHTML=`<form id="ipassf" class="iform"><label for="ipass">Fleet team password</label><input id="ipass" type="password" autocomplete="current-password" required><button class="btn main">Sign in and save</button><p class="sub">The same password as the fleet site. You stay signed in on this browser.</p></form>`;$('ipass').focus();return}
+ try{if(!await connectFleet()){b.hidden=true;passForm();return}
+  if(p.check){D.checked=await saveChecked(p);pending=null;findOff();render(1);if(dlg.open)dlg.close();return}
   const at=await saveShared(p);if(p.km)applyKm(p.km);else applyReefer(p.reefer);D.built=at;pending=null;stamp();render();
   show('Saved',`<p>${p.km?`The KM chat is on the dashboard, up to ${fd(D.to,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
- }catch(e){b.hidden=false;b.disabled=false;b.textContent='Save to the dashboard';say(e.code==='permission-denied'?'This sign-in is not allowed to save. Ask whoever manages the fleet site.':/unavailable|network/.test(e.code||'')?'Not saved. Check your internet connection and try again.':'Not saved. '+e.message)}}
+ }catch(e){b.hidden=false;b.disabled=false;b.textContent=p.check?'Try again':'Save to the dashboard';say(e.code==='permission-denied'?'This sign-in is not allowed to save. Ask whoever manages the fleet site.':/unavailable|network/.test(e.code||'')?'Not saved. Check your internet connection and try again.':'Not saved. '+e.message)}}
 
-addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;({bchat:askChat,breefer:checkReefer,iusual:checkReefer,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
+// Checked and Undo on the Numbers to check tab. Saves at once when already signed in, else asks for the password first.
+async function mark(keys,on,btn){pending={check:keys,on};const was=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
+ try{if(await connectFleet()){D.checked=await saveChecked(pending);pending=null;findOff();render(1);return}}catch(e){btn.disabled=false;btn.textContent=was;show('Not saved',`<p>${/unavailable|network/.test(e.code||'')||/internet/.test(e.message)?'Check your internet connection and try again.':esc(e.message)}</p>`);return}
+ btn.disabled=false;btn.textContent=was;show('Sign in to save',`<p>${on?'Marking a number as checked':'Undoing this'} changes it for everyone who opens this page.</p><button class="btn main" id="isave" hidden>Save</button>`);passForm()}
+function askOld(){const U=pick(),L=D.off.filter(o=>U.includes(o.u)&&gap(o.d,D.to)>29);pending={check:L.map(offKey),on:1};show('Mark older ones checked',`<p>This marks <b>${plural(L.length,'number')}</b> from before ${fd(new Date(T(D.to)-29*DAY).toISOString().slice(0,10),1)} as checked. The numbers stay in the tables. You can undo them one at a time under Checked.</p>${saveBtn('Mark them checked')}`)}
+addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;if(t.dataset.check)return mark([t.dataset.check],!!t.dataset.on,t);if('checkold'in t.dataset)return askOld();({bchat:askChat,breefer:checkReefer,iusual:checkReefer,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
 addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(e.target.id==='ichat')readChat(f);if(e.target.id==='isheet')readSheet(f)});
 addEventListener('submit',async e=>{e.preventDefault();
  if(e.target.id==='ilink'){const l=$('ilinkv').value.trim();if(!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(l))return say('That is not a SharePoint link.');try{localStorage.setItem('reefer_link',l)}catch(x){}say('');$('isign').innerHTML='';open(l,'_blank','noopener')}

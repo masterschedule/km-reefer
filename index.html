@@ -7,7 +7,7 @@
 <title>KM and Reefer Hours</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191919'/%3E%3Cpath d='M6 11h12v9H6zM19 14h4l3 3v3h-7z' fill='%23fff'/%3E%3Ccircle cx='11' cy='22' r='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--page:#e3e3e5;--card:#f1f1f2;--ink:#1c1c1f;--ink2:#5a5a60;--line:#d3d3d6;--grid:#dededf;--wash:#e6e6e8;--s1:#2f50e6;--s2:#36373b;--s3:#0f9f60;--s4:#a3a4aa;--bad:#d93414;--badwash:#fbdcd5;--high:#8a5a00;--highwash:#fbe9c4;--good:#0f9f60;--warn:#e09a00;
+:root{color-scheme:light;--page:#e3e3e5;--card:#f1f1f2;--ink:#1c1c1f;--ink2:#5a5a60;--line:#d3d3d6;--grid:#dededf;--wash:#e6e6e8;--s1:#2f50e6;--s2:#36373b;--s3:#0f9f60;--s4:#a3a4aa;--bad:#c42d10;--badwash:#fbdcd5;--high:#8a5a00;--highwash:#fbe9c4;--good:#0b7a47;--s3t:#0b7a47;--warn:#e09a00;
 --up:7px 9px 18px #0000001f,-5px -5px 12px #fff,inset 1px 1px 1px #fff;--go:30px;--d:1;--press:inset 2px 3px 6px #00000024,inset -2px -2px 5px #fff}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:linear-gradient(#ececee,#d6d6d9) fixed;color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
@@ -61,7 +61,7 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .leave .tile{animation:gather .24s ease-in forwards;animation-delay:0s}@keyframes gather{to{opacity:0;transform:translate(calc(var(--x)*.45),calc(var(--y)*.45)) scale(.78)}}
 .leave .tile.picked{z-index:1;animation-name:lift}@keyframes lift{45%{opacity:1;transform:scale(1.05)}to{opacity:0;transform:scale(1.12)}}
 .enter #filters>*,.enter:not(.one) #main>*{animation:settle .55s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--i,0)*45ms)}@keyframes settle{from{opacity:0;transform:translate(calc(var(--d)*var(--go)),12px) scale(.975)}}
-.enter .offs li{animation:drop .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(.14s + var(--i,0)*35ms)}@keyframes drop{from{opacity:0;transform:translateY(14px) scale(.9)}}
+.enter .offs li,.offs.fresh li{animation:drop .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(.14s + var(--i,0)*35ms)}@keyframes drop{from{opacity:0;transform:translateY(14px) scale(.9)}}
 .enter tr.r{animation:line .4s ease-out backwards;animation-delay:calc(.16s + var(--i,0)*26ms)}@keyframes line{from{opacity:0;transform:translateY(10px)}}
 .enter td.f,.enter td.h{animation:light .6s ease-out backwards .55s}@keyframes light{from{background-color:transparent}}
 @media(max-width:860px){.enter.show .acts{animation:fresh .4s ease-out backwards}}@keyframes fresh{from{opacity:0;transform:translateY(-8px)}}
@@ -72,7 +72,13 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .offs ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
 .off{width:100%;display:grid;grid-template-columns:auto 1fr;gap:0 10px;text-align:left;border:0;border-left:4px solid var(--bad);background:var(--badwash);border-radius:10px;padding:7px 12px;cursor:pointer}.off.high{border-color:var(--warn);background:var(--highwash)}.off:hover{filter:brightness(.97)}
 .off b{font-variant-numeric:tabular-nums}.off span{grid-column:1/-1;font-size:13px;color:#46464b}.off em{font-style:normal;text-align:right;font-size:13px;color:#46464b}
-.offs p{margin-top:10px}
+.offs p{margin-top:10px}.offs .pre{margin:0;flex:1 1 160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tog{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-align:left}.tog::after,.ftog::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;margin-left:10px;transform:translateY(-3px) rotate(45deg);transition:transform .3s}.tog[aria-expanded=true]::after,.ftog[aria-expanded=true]::after{transform:rotate(-135deg)}
+.ftog{display:none}.note{margin:10px 4px 0}
+.when i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 5px 0 0;vertical-align:3px}.when i+i,.when span+i{margin-left:10px}
+.sort{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}.sort:hover{color:var(--ink)}.sort::after{content:"";display:inline-block;width:9px;text-align:right}th[aria-sort=ascending] .sort::after{content:"↑"}th[aria-sort=descending] .sort::after{content:"↓"}th[aria-sort] .sort{color:var(--ink)}
+tr.grp td{background:var(--wash);font-weight:600;font-size:13px;color:var(--ink2);padding:6px 11px}tr.grp td:first-child{color:var(--ink)}
+td.fk{color:var(--ink2)}.mini{padding:5px 13px;font-size:13px}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px}.key i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}
@@ -102,7 +108,7 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
 .tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
-.grid{grid-template-rows:1.55fr repeat(3,minmax(0,1fr));gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.tile:nth-child(1){grid-column:1/-1}.tile:nth-child(3){display:none}.wk i{max-height:19px}
+.grid{grid-template-rows:1.55fr repeat(3,minmax(0,1fr));gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.ftog{display:inline-block}.fold:not(.open)>:not(.ftog){display:none}.fold>.ftog{flex-basis:100%;font-size:14px}.offs .pre{display:none}.offs{padding:12px 14px}.offs h2{font-size:15px}.tile:nth-child(1){grid-column:1/-1}.tile:nth-child(3){display:none}.wk i{max-height:19px}
 .race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(n+3){display:none}
 .offs ul{grid-template-columns:1fr;max-height:264px;overflow:auto}}
 </style>
@@ -115,7 +121,7 @@ nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.a
 </div></div>
 <div id="tip" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -128,7 +134,7 @@ const TYPES=[['Tractor','Tractors','var(--s1)'],['Straight truck','Straight truc
 const hue=t=>TYPES.find(x=>x[0]===t)?.[2]||'var(--ink2)';
 const TABS=[['overview','Overview'],['km','Daily KM'],['reefer','Reefer hours'],['units','Units'],['look','Numbers to check']];
 let D,status=null,anim=true;
-const st={tab:'overview',ov:1,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
+const st={tab:'overview',flags:false,fopen:false,sort:['id',1],ov:1,days:30,from:'',to:'',type:'',q:'',show:'both',only:false,look:'30'};
 
 /* ---------- numbers ---------- */
 const isTruck=u=>u.type!=='Trailer';
@@ -137,6 +143,7 @@ const inR=(d,a,b)=>d>=a&&d<=b;
 const kmSum=(u,a,b)=>u.km.reduce((s,x)=>s+(x[2]!=null&&inR(x[0],a,b)?x[2]:0),0);
 const lastGood=a=>{for(let i=a.length-1;i>=0;i--)if(!a[i][3]||a[i][3]==='new')return a[i];return null};
 function prevGood(u,arr,i){for(let j=i-1;j>=0;j--)if(!arr[j][3]||arr[j][3]==='new')return arr[j];return null}
+const rng=(a,b)=>a===b?fd(a,1):a.slice(0,4)===b.slice(0,4)?fd(a)+' to '+fd(b,1):fd(a,1)+' to '+fd(b,1);
 const span=()=>st.days?[add(D.to,1-st.days),D.to]:[st.from,st.to];
 
 /* ---------- numbers that look off ----------
@@ -144,6 +151,7 @@ const span=()=>st.days?[add(D.to,1-st.days),D.to]:[st.from,st.to];
    high = possible and counted, but far above what this unit usually does, or the same number as another unit */
 const HIGH={km:{rate:700,times:2.5,min:10},hr:{rate:4,times:2.5,min:4}};
 const mid=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const offKey=o=>[o.k,o.u.id,o.d,o.v].join('|');
 const nd=n=>n===1?'1 day':n+' days';
 function findOff(){const out=[],same={};
  for(const u of D.units)for(const x of u.hr)(same[x[0]+'|'+x[1]]??=[]).push(u.id);
@@ -154,7 +162,8 @@ function findOff(){const out=[],same={};
    else if(x[2]!=null&&n){const r=x[2]/n,us=R.slice(-60).filter(z=>z>0);if(us.length>=H.min&&r>H.rate&&r>H.times*mid(us)){lvl='high';why='Up '+nf(x[2])+' '+w+' in '+nd(n)+'. Usual is about '+nf(Math.round(mid(us)*10)/10)+' a day'}R.push(r)}
    if(k==='hr'&&x[1]>0){const tw=same[x[0]+'|'+x[1]].filter(z=>z!==u.id);if(tw.length){why+=(why?'. ':'')+'Same number as '+tw.join(', ');lvl=lvl||'high'}}
    if(lvl)out.push({u,k,d:x[0],v:x[1],lvl,why,p,i})})}
- D.off=out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.lvl<b.lvl?-1:a.lvl>b.lvl?1:0);D.offAt=new Map(out.map(o=>[o.k+o.u.id+o.d,o]))}
+ for(const o of out)o.ok=!!D.checked?.[offKey(o)];
+ D.offAll=out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.lvl<b.lvl?-1:a.lvl>b.lvl?1:0);D.off=D.offAll.filter(o=>!o.ok);D.offAt=new Map(out.map(o=>[o.k+o.u.id+o.d,o]))}
 const quiet=U=>U.filter(u=>isTruck(u)&&u.type!=='Van'&&u.km.length&&u.km.at(-1)[0]<add(D.to,-2));
 
 /* ---------- tooltip ---------- */
@@ -195,14 +204,14 @@ function hrLast(u){const d=D.reeferDates.at(-1),x=u.hr.find(x=>x[0]===d&&x[2]!=n
 function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of U){if(u.type!==type)continue;const i=u.hr.findIndex(x=>x[0]===d);if(i<0||u.hr[i][2]==null)continue;h+=u.hr[i][2];n+=gap(prevGood(u,u.hr,i)[0],d)}return n?Math.round(h/n*10)/10:null})}
 
 /* ---------- overview tiles ---------- */
-const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['gb','#5f7dff','#2340cf'],['gk','#55565b','#232427'],['gg','#35cf8b','#0b8a51'],['gr','#ff7350','#d02c0c'],['gl','#fdfdfd','#cfcfd3']].map(([i,a,b])=>'<linearGradient id="'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9f60" stop-opacity=".3"/><stop offset="1" stop-color="#0f9f60" stop-opacity="0"/></linearGradient></defs></svg>';
+const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['gb','#5f7dff','#2340cf'],['gk','#55565b','#232427'],['gg','#35cf8b','#0b8a51'],['gr','#ff7350','#d02c0c'],['gl','#fdfdfd','#cfcfd3'],['gp','#c3c4ca','#8f9096']].map(([i,a,b])=>'<linearGradient id="'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9f60" stop-opacity=".3"/><stop offset="1" stop-color="#0f9f60" stop-opacity="0"/></linearGradient></defs></svg>';
 const pic=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>';
 function pBars(cols){const W=220,H=130,m=Math.max(...cols.map(c=>c.v),1),bw=W/cols.length,w=Math.min(20,bw*.62),ev=Math.ceil(cols.length/7);
- return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
+ return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gp')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
 function pWeeks(day,sun,a,b){const end=D.to,m=Math.max(...Object.values(day),1);let k=0,s='<span></span>'+'SMTWTFS'.split('').map(l=>'<span>'+l+'</span>').join('')+'<span class="wt">Week</span>';
  for(let y=add(sun,-28);y<=sun;y=add(y,7)){const z=add(y,6),on=y>=a&&y<=b;let v=0;s+='<em>'+fd(y)+'</em>';
   for(let d=y;d<=z;d=add(d,1)){const x=day[d]||0,fut=d>end;v+=x;s+='<i'+(fut?' class="fut"':tip(row(nf(x)+' km',new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}))))+'>'+(x?'<u class="cell" style="--i:'+k+';opacity:'+(.22+.78*x/m).toFixed(2)+'"></u>':'')+'</i>';k++}
-  s+='<b'+(on?' class="on"':'')+tip(row(nf(v)+' km','Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>end?', so far':'')))+'>'+nf(v)+'</b>'}
+  s+='<b data-a="'+y+'" data-b="'+(z>end?end:z)+'"'+(on?' class="on"':'')+tip(row(nf(v)+' km','Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>end?', so far':'')))+'>'+nf(v)+'</b>'}
  return '<span class="wk">'+s+'</span>'}
 function pDonut(parts,center){const t=parts.reduce((s,p)=>s+p.v,0)||1;let a=0,s='<circle class="soft" cx="65" cy="65" r="63" fill="url(#gl)"/><circle cx="65" cy="65" r="46" fill="none" stroke="#dcdcdf" stroke-width="15"/>';
  for(const p of parts){const n=p.v/t*100;if(n<=0)continue;const gapp=parts.filter(q=>q.v>0).length>1?5:0;s+='<circle class="arc soft" cx="65" cy="65" r="46" fill="none" stroke="'+p.c+'" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="'+Math.max(.1,n-gapp-(gapp?0:.01))+' 100" transform="rotate('+(-90+(a+gapp/2)*3.6)+' 65 65)"'+tip(row(p.tx,p.n,p.c))+'/>';a+=n}
@@ -221,19 +230,19 @@ function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,now=D.to,sun=a
  const day={};for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[2];
  for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6),K=tr.map(u=>kmSum(u,y,z)).filter(v=>v>0),v=K.length?Math.round(K.reduce((s,x)=>s+x,0)/K.length):0;cols.push({v,on:n<2?y===a:y===sun,l:fd(y),t:'a truck, '+K.length+' trucks. '+fd(y)+' to '+fd(z,1)+(z>now?', so far':'')})}
  const tot=tr.reduce((s,u)=>s+kmSum(u,a,b),0),by=t=>tr.filter(u=>u.type===t).reduce((s,u)=>s+kmSum(u,a,b),0),tk=by('Tractor'),sk=by('Straight truck'),vk=by('Van');
- const top=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4),hl=U.map(u=>({u,v:hrLast(u)?.v||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
+ const top=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4),hl=U.map(u=>{const l=hrLast(u);return {u,v:l?Math.round(l.v/gap(l.since,D.reeferDates.at(-1))*10)/10:0}}).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
  const rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),xs=D.reeferDates.slice(1),fl=tr.filter(u=>u.type!=='Van'),post=fl.filter(u=>u.km.length&&u.km.at(-1)[0]>=add(now,-2)).length;
- const off=D.off.filter(o=>o.d>=add(now,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,drove=tr.filter(u=>kmSum(u,a,b)>0).length||1,per=nf(Math.round(tot/drove)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b)+', '+b.slice(0,4),driven=tk+sk+vk||1;
+ const off=D.off.filter(o=>o.d>=add(now,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,drove=tr.filter(u=>kmSum(u,a,b)>0).length||1,per=nf(Math.round(tot/drove)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=rng(a,b),driven=tk+sk+vk||1;
  const tiles=[
   ['km','Daily KM',nf(tot),'var(--s1)',pWeeks(day,sun,a,b),'Fleet total '+nf(tot)+' km, '+rg,rg],
   ['km','KM per truck',per,'var(--s1)',pBars(cols),'Average '+per+' km for each of '+drove+' trucks that drove, '+rg,rg],
   ['km','KM by type',Math.round(tk/driven*100)+'%<small> tractors</small>','var(--s1)',pDonut([{v:tk,n:'Tractors',tx:nf(tk)+' km',c:'var(--s1)'},{v:sk,n:'Straight trucks',tx:nf(sk)+' km',c:'var(--s2)'}],Math.round(tk/driven*100)+'%'),'Share of KM by truck type, '+rg,rg],
   ['km','Most KM',top[0]?top[0].u.id:'','var(--s1)',pRace(top,'#5f7dff,#2340cf'),'Trucks with the most KM, '+rg,rg],
-  ['reefer','Reefer hours',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(xs.at(-1))+' reading','Average a day at '+fd(xs.at(-1))],
-  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours from their reading before to '+fd(xs.at(-1)),'Since last good reading'],
-  ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(now,-2),now)],
+  ['reefer','Reefer hours<span class="wide"> a day</span>',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3t)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(xs.at(-1))+' reading. Trailers green, straight trucks black','<i style="background:var(--s3)"></i><span>Trailers</span><i style="background:var(--s2)"></i><span>Straight<span class="wide"> trucks</span></span>'],
+  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3t)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours a day since their last good reading, at '+fd(xs.at(-1)),'Hours a day at '+fd(xs.at(-1))],
+  ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(now,-2),now),add(now,-2),now],
   ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days',to(add(now,-29),now)]];
- return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1].replace(/<[^>]+>/g,'')+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
+ return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'"'+(t[7]?' data-a="'+t[7]+'" data-b="'+t[8]+'"':'')+' aria-label="'+esc(t[1].replace(/<[^>]+>/g,'')+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
 
 /* ---------- status from the fleet site ---------- */
 const ST={oos:['Out of service','var(--bad)'],minor:['Minor issue','var(--warn)'],min:['Minor issue','var(--warn)'],shop:['In shop','var(--warn)'],sto:['Storage','var(--ink2)']};
@@ -242,34 +251,41 @@ const ub=u=>`<button class="u" data-u="${u.id}">${u.id}</button>`;
 
 
 /* ---------- tables ---------- */
-const cell=(u,k,x,d,note)=>{if(!x)return '<td>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>';const o=D.offAt.get(k+u.id+d),df=x[2],bad=o?.lvl==='bad',m=st.show,t=o?tip('<div><b>'+(bad?'Looks wrong, not counted':'Higher than usual, counted')+'</b></div><div>'+esc(o.why)+'</div>'):'';
- const dt=bad?'⚠ '+(o.p?(x[1]<o.p[1]?nf(x[1]-o.p[1]):'+'+nf(x[1]-o.p[1])):'check'):df==null?'–':(o?'▲ ':'')+(m==='diff'?'':'+')+nf(df);
- return '<td data-c="'+k+u.id+d+'"'+(o?' class="'+(bad?'f':'h')+'"':'')+t+'>'+(m==='diff'?dt:m==='read'?(o?(bad?'⚠ ':'▲ '):'')+nf(x[1]):nf(x[1])+'<small>'+dt+'</small>')+'</td>'};
+const cell=(u,k,x,d,note)=>{if(!x)return '<td>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>';let o=D.offAt.get(k+u.id+d);const df=x[2],bad=o?.lvl==='bad',ok=o?.ok,m=st.show,t=o?tip('<div><b>'+(bad?(ok?'Checked, not counted':'Looks wrong, not counted'):ok?'Checked, counted':'Higher than usual, counted')+'</b></div><div>'+esc(o.why)+'</div>'):'',mark=!o?'':ok?'✓ ':bad?'⚠ ':'▲ ';
+ const dt=bad?mark+(o.p?(x[1]<o.p[1]?nf(x[1]-o.p[1]):'+'+nf(x[1]-o.p[1])):'check'):df==null?'–':mark+(m==='diff'?'':'+')+nf(df);
+ return '<td data-c="'+k+u.id+d+'"'+(o?' class="'+(ok?'fk':bad?'f':'h')+'"':'')+t+'>'+(m==='diff'?dt:m==='read'?mark+nf(x[1]):nf(x[1])+'<small>'+dt+'</small>')+'</td>'};
 const dot=(u,L)=>{const m=L.filter(o=>o.u===u);return m.length?'<span class="dot'+(m.some(o=>o.lvl==='bad')?'':' high')+'" title="'+m.length+' to check"></span>':''};
-function strip(L,where,extra){const w=L.length===1?'number looks':'numbers look';
- return '<section class="offs"><div class="top"><h2>'+(L.length?'<span>⚠ '+L.length+'</span> '+w+' off '+where:'Every number fits '+where)+'</h2>'+(L.length?'<div class="seg"><button data-only="" aria-pressed="'+!st.only+'">All units</button><button data-only="1" aria-pressed="'+st.only+'">Only these units</button></div>':'')+'</div>'
- +(L.length?'<ul>'+L.slice(0,9).map(o=>'<li><button class="off '+o.lvl+'" data-find="'+o.k+o.u.id+o.d+'"><b>'+o.u.id+' · '+nf(o.v)+'</b><em>'+fd(o.d)+'</em><span>'+(o.lvl==='bad'?'⚠ ':'▲ ')+esc(o.why)+'</span></button></li>').join('')+'</ul>'+(L.length>9?'<p class="sub"><button class="u" data-go="look">See all '+L.length+'</button></p>':''):'')
- +(extra?'<p class="sub">'+extra+'</p>':'')+'<p class="sub key"><span><i style="background:#f3a995"></i>⚠ Can\'t be right, not counted</span><span><i style="background:#f3cf80"></i>▲ Higher than usual, or a copy of another unit. Counted</span></p></section>'}
+function strip(L,where,extra,short){const w=L.length===1?'number looks':'numbers look',open=st.flags,ids=[...new Set(L.map(o=>o.u.id))];
+ return '<section class="offs'+(open==='now'?' fresh':'')+'"><div class="top"><h2><button class="tog" data-flags aria-expanded="'+!!open+'">'+(L.length?'<span>⚠ '+L.length+'</span> '+w+' off, '+where:'Every number fits, '+where)+'</button></h2>'+(open?'':'<p class="sub pre">'+[ids.slice(0,12).join(', ')+(ids.length>12?' and '+(ids.length-12)+' more':''),short].filter(Boolean).join(' · ')+'</p>')+(L.length?'<div class="seg"><button data-only="" aria-pressed="'+!st.only+'">All units</button><button data-only="1" aria-pressed="'+st.only+'">Only these units</button></div>':'')+'</div>'
+ +(!open?'':(L.length?'<ul>'+L.slice(0,9).map((o,i)=>'<li style="--i:'+i+'"><button class="off '+o.lvl+'" data-find="'+o.k+o.u.id+o.d+'"><b>'+o.u.id+' · '+nf(o.v)+'</b><em>'+fd(o.d)+'</em><span>'+(o.lvl==='bad'?'⚠ ':'▲ ')+esc(o.why)+'</span></button></li>').join('')+'</ul>'+(L.length>9?'<p class="sub"><button class="u" data-go="look">See all '+L.length+'</button></p>':''):'')
+ +(extra?'<p class="sub">'+extra+'</p>':'')+'<p class="sub key"><span><i style="background:#f3a995"></i>⚠ Can\'t be right, not counted</span><span><i style="background:#f3cf80"></i>▲ Higher than usual, or a copy of another unit. Counted</span><span>✓ Checked by someone</span></p>')+'</section>'}
 const only=(U,L)=>st.only&&L.length?U.filter(u=>L.some(o=>o.u===u)):U;
 const KMORDER=['Straight truck','Tractor','Van'],place=u=>(KMORDER.indexOf(u.type)+99)%99;
 function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length).sort((x,y)=>place(x)-place(y)||x.id.localeCompare(y.id,'en',{numeric:true})),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
  if(!A.length)return '<p class="empty">No trucks in this selection.</p>';
  const L=D.off.filter(o=>o.k==='km'&&inR(o.d,a,b)&&A.includes(o.u)),U=only(A,L),q=quiet(A),M=U.map(u=>[u,new Map(u.km.map(x=>[x[0],x]))]);
- return strip(L,'from '+fd(a)+' to '+fd(b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'')
- +'<p class="sub" style="margin:0 4px 10px">Newest day first. The small number is the KM since the last reading, on the day it was posted.'+(D.chatTo&&D.chatTo>D.trackerTo?' Days after '+fd(D.trackerTo)+' come from the WhatsApp chat, not the tracker yet.':'')+'</p><div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+M.map(([u,m])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td><b>'+nf(kmSum(u,a,b))+'</b></td>'+ds.map(d=>cell(u,'km',m.get(d),d)).join('')+'</tr>').join('')
- +(st.only&&L.length?'':'<tr class="tot"><td>Total</td><td>'+nf(U.reduce((s,u)=>s+kmSum(u,a,b),0))+'</td>'+ds.map(d=>'<td>'+nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join('')+'</tr>')+'</tbody></table></div>'}
+ const sums=(name,G)=>'<td>'+name+'</td><td>'+nf(G.reduce((s,[u])=>s+kmSum(u,a,b),0))+'</td>'+ds.map(d=>'<td>'+nf(G.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join(''),part=st.only&&L.length;
+ const groups=KMORDER.map(k=>[k,M.filter(([u])=>u.type===k)]).filter(g=>g[1].length),name={'Straight truck':'Straight<span class="wide"> trucks</span>',Tractor:'Tractors',Van:'Van'};
+ return strip(L,rng(a,b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'',q.length?q.length+(q.length===1?' truck has':' trucks have')+' no KM in the last 3 days':'')
+ +'<div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+groups.map(([k,G])=>(groups.length>1||!part?'<tr class="grp">'+(part?'<td>'+name[k]+'</td><td colspan="'+(ds.length+1)+'"></td>':sums(name[k],G))+'</tr>':'')+G.map(([u,m])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td><b>'+nf(kmSum(u,a,b))+'</b></td>'+ds.map(d=>cell(u,'km',m.get(d),d)).join('')+'</tr>').join('')).join('')
+ +(part||groups.length<2?'':'<tr class="tot">'+sums('Total',M)+'</tr>')+'</tbody></table></div><p class="sub note">Newest day first. The small number is the KM since the last reading, on the day it was posted.'+(D.chatTo&&D.chatTo>D.trackerTo?' Days after '+fd(D.trackerTo)+' come from the WhatsApp chat, not the tracker yet.':'')+'</p>'}
 function vReefer(){const A=pick().filter(u=>u.hr.length||Object.keys(u.notes).length),ds=[...D.reeferDates].reverse(),[l,p]=ds;
  if(!A.length)return '<p class="empty">No units with reefer hours in this selection.</p>';
  const all=D.off.filter(o=>o.k==='hr'&&A.includes(o.u)),L=all.filter(o=>o.d===l),U=only(A,L),miss=A.filter(u=>!u.hr.some(x=>x[0]===l)&&!u.notes[l]&&u.hr.some(x=>x[0]===p));
  const M=U.map(u=>[u,new Map(u.hr.map(x=>[x[0],x])),u.hr.reduce((s,x)=>s+(x[2]||0),0)]);
- return strip(L,'in the '+fd(l)+' readings',[miss.length?'No reading on '+fd(l)+': '+miss.map(ub).join(', '):'',all.length>L.length?(all.length-L.length)+' older ones are marked in the table':''].filter(Boolean).join('. '))
- +'<p class="sub" style="margin:0 4px 10px">Newest reading first, from the dispatch reefer hours sheet. The small number is the hours since the last good reading.</p><div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th>Since '+fd(ds.at(-1))+'</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+M.map(([u,m,t])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td class="l o">'+u.type+'</td><td><b>'+nf(t)+'</b></td>'+ds.map(d=>cell(u,'hr',m.get(d),d,u.notes[d])).join('')+'</tr>').join('')
- +(st.only&&L.length?'':'<tr class="tot"><td>Total</td><td></td><td>'+nf(M.reduce((s,x)=>s+x[2],0))+'</td>'+ds.map(d=>'<td>'+nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join('')+'</tr>')+'</tbody></table></div>'}
-function vUnits(){const U=pick(),b=D.to;return `<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th class="l">Status</th><th>Odometer</th><th>KM, 7 days</th><th>KM, 30 days</th><th>Reefer hours</th><th>Last run</th></tr></thead><tbody>${U.map(u=>{const k=lastGood(u.km),h=lastGood(u.hr),l=hrLast(u);
- return `<tr><td>${ub(u)}</td><td class="l">${u.type}</td><td class="l">${chip(u)}</td><td>${k?`${nf(k[1])}<small>${fd(k[0],1)}</small>`:''}</td><td>${k?nf(kmSum(u,add(b,-6),b)):''}</td><td>${k?nf(kmSum(u,add(b,-29),b)):''}</td><td>${h?`${nf(h[1])}<small>${fd(h[0],1)}</small>`:''}</td><td>${l?`${nf(l.v)} h<small>since ${fd(l.since)}</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${status?'':'<p class="sub" style="margin-top:10px">Truck status could not be loaded from the fleet site.</p>'}`}
-function vLook(){const U=pick(),L=D.off.filter(o=>U.includes(o.u)&&(st.look==='all'||o.d>=add(D.to,-29)));
- return '<div class="filters"><div class="seg">'+[['30','Last 30 days'],['all','All']].map(([k,l])=>'<button data-look="'+k+'" aria-pressed="'+(st.look===k)+'">'+l+'</button>').join('')+'</div><p class="sub">Correct these in the Excel files and they clear at the next update.</p></div>'
- +(L.length?'<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">What</th><th>Date</th><th>Reading</th><th>Good reading before</th><th class="l">Why</th><th class="l">Counted</th></tr></thead><tbody>'+L.map(o=>'<tr><td>'+ub(o.u)+'</td><td class="l">'+(o.k==='km'?'KM':'Reefer hours')+'</td><td>'+fd(o.d,1)+'</td><td class="'+(o.lvl==='bad'?'f':'h')+'"><b>'+nf(o.v)+'</b></td><td>'+(o.p?nf(o.p[1])+'<small>'+fd(o.p[0],1)+'</small>':'')+'</td><td class="l">'+esc(o.why)+'</td><td class="l">'+(o.lvl==='bad'?'No':'Yes')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="empty">Nothing to check here.</p>')}
+ return strip(L,fd(l)+' readings',[miss.length?'No reading on '+fd(l)+': '+miss.map(ub).join(', '):'',all.length>L.length?(all.length-L.length)+' older ones are marked in the table':''].filter(Boolean).join('. '),miss.length?'no reading for '+miss.map(u=>u.id).slice(0,6).join(', ')+(miss.length>6?' and more':''):'')
+ +'<div class="scroll"><table><thead><tr><th>Unit</th><th class="l">Type</th><th>Since '+fd(ds.at(-1))+'</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+M.map(([u,m,t])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td class="l o">'+u.type+'</td><td><b>'+nf(t)+'</b></td>'+ds.map(d=>cell(u,'hr',m.get(d),d,u.notes[d])).join('')+'</tr>').join('')
+ +(st.only&&L.length?'':'<tr class="tot"><td>Total</td><td></td><td>'+nf(M.reduce((s,x)=>s+x[2],0))+'</td>'+ds.map(d=>'<td>'+nf(M.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join('')+'</tr>')+'</tbody></table></div><p class="sub note">Newest reading first, from the dispatch reefer hours sheet. The small number is the hours since the last good reading.</p>'}
+const issue=u=>status&&ST[status[u.id]]?ST[status[u.id]][0]:'';
+const UC=[['id','Unit',1],['type','Type',1,'l'],['st','Status',1,'l'],['odo','Odometer',-1],['k7','KM, 7 days',-1],['k30','KM, 30 days',-1],['hr','Reefer hours',-1],['run','Last run',-1]];
+function vUnits(){const b=D.to,[sk,sd]=st.sort,X=pick().map(u=>{const k=lastGood(u.km),h=lastGood(u.hr),l=hrLast(u);return {u,k,h,l,id:u.id,type:u.type,st:issue(u)||null,odo:k?k[1]:null,k7:k?kmSum(u,add(b,-6),b):null,k30:k?kmSum(u,add(b,-29),b):null,hr:h?h[1]:null,run:l?l.v:null}});
+ X.sort((x,y)=>{const p=x[sk],q=y[sk];if(p==null||q==null)return (p==null)-(q==null)||x.id.localeCompare(y.id,'en',{numeric:true});return (typeof p==='number'?p-q:p.localeCompare(q,'en',{numeric:true}))*sd||x.id.localeCompare(y.id,'en',{numeric:true})});
+ return '<div class="scroll"><table><thead><tr>'+UC.map(([k,l,,c])=>'<th'+(c?' class="'+c+'"':'')+(k===sk?' aria-sort="'+(sd>0?'ascending':'descending')+'"':'')+'><button class="sort" data-sort="'+k+'">'+l+'</button></th>').join('')+'</tr></thead><tbody>'
+ +X.map(x=>'<tr><td>'+ub(x.u)+'</td><td class="l">'+x.type+'</td><td class="l">'+(x.st?chip(x.u):'')+'</td><td>'+(x.k?nf(x.odo)+'<small>'+fd(x.k[0],1)+'</small>':'')+'</td><td>'+nf(x.k7)+'</td><td>'+nf(x.k30)+'</td><td>'+(x.h?nf(x.hr)+'<small>'+fd(x.h[0],1)+'</small>':'')+'</td><td>'+(x.l?nf(x.run)+' h<small>since '+fd(x.l.since)+'</small>':'')+'</td></tr>').join('')
+ +'</tbody></table></div><p class="sub note">'+(status?'Status shows only trucks with an open issue on the fleet site.':'Truck status could not be loaded from the fleet site.')+'</p>'}
+function vLook(){const U=pick(),old=add(D.to,-29),done=st.look==='done',mine=o=>U.includes(o.u),L=done?D.offAll.filter(o=>o.ok&&mine(o)):D.off.filter(o=>mine(o)&&(st.look==='all'||o.d>=old)),nDone=D.offAll.filter(o=>o.ok&&mine(o)).length,nOld=st.look==='all'?L.filter(o=>o.d<old).length:0;
+ return '<div class="filters"><div class="seg">'+[['30','Last 30 days'],['all','All'],['done','Checked'+(nDone?' ('+nDone+')':'')]].map(([k,l])=>'<button data-look="'+k+'" aria-pressed="'+(st.look===k)+'">'+l+'</button>').join('')+'</div>'+(nOld?'<button class="btn mini" data-checkold>Mark '+nOld+' older ones checked</button>':'')+'<p class="sub">'+(done?'Checked numbers are left out of the counts and lists. If a number changes, it shows up again.':'Fix a number in the Excel file, or mark it checked if it is fine to leave.')+'</p></div>'
+ +(L.length?'<div class="scroll"><table><thead><tr><th>Unit</th><th></th><th class="l">What</th><th>Date</th><th>Reading</th><th>Good reading before</th><th class="l">Why</th><th class="l">Counted</th></tr></thead><tbody>'+L.map(o=>'<tr><td>'+ub(o.u)+'</td><td><button class="btn mini" data-check="'+offKey(o)+'" data-on="'+(done?'':1)+'">'+(done?'Undo':'Checked')+'</button></td><td class="l">'+(o.k==='km'?'KM':'Reefer hours')+'</td><td>'+fd(o.d,1)+'</td><td class="'+(done?'':o.lvl==='bad'?'f':'h')+'"><b>'+nf(o.v)+'</b></td><td>'+(o.p?nf(o.p[1])+'<small>'+fd(o.p[0],1)+'</small>':'')+'</td><td class="l">'+esc(o.why)+'</td><td class="l">'+(o.lvl==='bad'?'No':'Yes')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="empty">'+(done?'Nothing has been marked checked yet.':'Nothing to check here.')+'</p>')}
 function openUnit(id){const u=D.units.find(x=>x.id===id);if(!u)return;const b=D.to,a=add(b,-59),k=lastGood(u.km),h=lastGood(u.hr),{cols}=kmCols([u],a,b),hg=u.hr.filter(x=>!x[3]),L=D.off.filter(o=>o.u===u),num=(l,v,s)=>'<div class="num">'+l+'<b>'+v+'</b><span class="sub">'+s+'</span></div>',notes=Object.entries(u.notes);
  $('dlg').innerHTML='<button class="x" data-close>Close</button><h2 style="font-size:20px">Unit '+u.id+'</h2><p class="sub">'+u.type+' '+chip(u)+'</p><div class="nums">'+(k?num('Odometer',nf(k[1]),fd(k[0],1))+num('KM, last 30 days',nf(kmSum(u,add(b,-29),b)),nf(kmSum(u,add(b,-6),b))+' in the last 7 days'):'')+(h?num('Reefer hours',nf(h[1]),fd(h[0],1)):'')+'</div>'
  +(L.length?'<h3>Numbers to check</h3><p class="sub">'+L.slice(0,8).map(o=>(o.lvl==='bad'?'⚠ ':'▲ ')+fd(o.d,1)+': '+nf(o.v)+(o.k==='km'?' km':' h')+'. '+esc(o.why)).join('<br>')+(L.length>8?'<br>and '+(L.length-8)+' older':'')+'</p>':'')
@@ -279,8 +295,8 @@ function openUnit(id){const u=D.units.find(x=>x.id===id);if(!u)return;const b=D.
 function meter(g,c){const xs=g.slice(1).map(x=>x[0]);return lines(xs,[['since the reading before',c,g.slice(1).map((x,i)=>Math.round((x[1]-g[i][1])/Math.max(1,gap(g[i][0],x[0]))*10)/10)]],'h a day','Reefer hours per day at each reading',740)+'<p class="sub">Average hours a day between readings.</p>'}
 /* ---------- page ---------- */
 const seg=(k,o)=>'<div class="seg">'+o.map(([v,l])=>'<button data-set="'+k+'" data-v="'+v+'" aria-pressed="'+(String(st[k])===String(v))+'">'+l+'</button>').join('')+'</div>';
-function filters(){if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[0,'This week'],[1,'Last week'],[28,'4 weeks'],[91,'13 weeks']]);return}
- const [a,b]=span();$('filters').innerHTML=(st.tab==='km'?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+'<label>From <input type="date" id="f1" value="'+a+'" min="'+D.kmFrom+'" max="'+D.to+'"></label><label>To <input type="date" id="f2" value="'+b+'" min="'+D.kmFrom+'" max="'+D.to+'"></label>':'')
+function filters(){const F=$('filters'),fold=st.tab==='km'||st.tab==='reefer';F.classList.toggle('fold',fold);F.classList.toggle('open',st.fopen);if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[0,'This week'],[1,'Last week'],[28,'4 weeks'],[91,'13 weeks']]);return}
+ const [a,b]=span();F.innerHTML=(fold?'<button class="btn ftog" data-ftog aria-expanded="'+st.fopen+'">Filters: '+[st.tab==='km'?(st.days?(st.days===365?'1 year':st.days+' days'):rng(a,b)):'',st.type?TYPES.find(t=>t[0]===st.type)[1]:'all types',st.q?'unit '+esc(st.q):''].filter(Boolean).join(', ')+'</button>':'')+(st.tab==='km'?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+'<label>From <input type="date" id="f1" value="'+a+'" min="'+D.kmFrom+'" max="'+D.to+'"></label><label>To <input type="date" id="f2" value="'+b+'" min="'+D.kmFrom+'" max="'+D.to+'"></label>':'')
  +'<select id="ty" aria-label="Unit type"><option value="">All types</option>'+TYPES.map(t=>'<option value="'+t[0]+'"'+(st.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select><input id="q" type="search" inputmode="numeric" placeholder="Unit number" aria-label="Unit number" size="12" value="'+esc(st.q)+'">'
  +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']]):'')}
 /* the tab on screen, and the one that is on its way out */
@@ -301,7 +317,7 @@ function render(keep){clearTimeout(out);out=null;tips.length=0;$('tip').hidden=t
  anim=false;shown=st.tab}
 function findCell(c){let t=document.querySelector('td[data-c="'+c+'"]');if(!t)return;const s=t.closest('.scroll');s.scrollIntoView({block:'start',behavior:'smooth'});s.scrollTo({left:t.offsetLeft-s.clientWidth/2,top:t.offsetTop-s.clientHeight/2,behavior:'smooth'});t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse')}
 addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target===$('dlg'))$('dlg').close();return}const d=t.dataset;
- if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){scrollTo(0,0);if(t.classList.contains('tile'))t.classList.add('picked');location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov';render()}});
+ if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('flags'in d){st.flags=st.flags?false:'now';render(1);if(st.flags)st.flags=true}else if('ftog'in d){st.fopen=!st.fopen;filters();for(const s of document.querySelectorAll('#filters .seg'))slide(s,s.firstElementChild.dataset.set,1)}else if(d.sort){const c=UC.find(x=>x[0]===d.sort);st.sort=[d.sort,st.sort[0]===d.sort?-st.sort[1]:c[2]];render(1)}else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){const g=e.target.closest('[data-a]')?.dataset;if(g&&d.go==='km'){st.days=0;st.from=g.a<D.kmFrom?D.kmFrom:g.a;st.to=g.b}scrollTo(0,0);if(t.classList.contains('tile'))t.classList.add('picked');location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov';render()}});
 addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
 addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D)go(h)});
@@ -313,6 +329,6 @@ addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved();try{const 
  try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
 });
 </script>
-<script src="import.js?v=5"></script>
+<script src="import.js?v=6"></script>
 </body>
 </html>
