@@ -8,21 +8,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191919'/%3E%3Cpath d='M6 11h12v9H6zM19 14h4l3 3v3h-7z' fill='%23fff'/%3E%3Ccircle cx='11' cy='22' r='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--page:#e3e3e5;--card:#f1f1f2;--ink:#1c1c1f;--ink2:#5a5a60;--line:#d3d3d6;--grid:#dededf;--wash:#e6e6e8;--s1:#2f50e6;--s2:#36373b;--s3:#0f9f60;--s4:#a3a4aa;--bad:#d93414;--badwash:#fbdcd5;--high:#8a5a00;--highwash:#fbe9c4;--good:#0f9f60;--warn:#e09a00;
---up:7px 9px 18px #0000001f,-5px -5px 12px #fff,inset 1px 1px 1px #fff;--press:inset 2px 3px 6px #00000024,inset -2px -2px 5px #fff}
+--up:7px 9px 18px #0000001f,-5px -5px 12px #fff,inset 1px 1px 1px #fff;--go:30px;--d:1;--press:inset 2px 3px 6px #00000024,inset -2px -2px 5px #fff}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:linear-gradient(#ececee,#d6d6d9) fixed;color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
 .wrap{max-width:1500px;margin:0 auto;padding:18px}
 .panel{background:linear-gradient(150deg,#efeff0,#e4e4e6);border-radius:34px;padding:18px 22px 22px;box-shadow:14px 20px 44px #00000026,-10px -10px 26px #ffffffcc,inset 1.5px 1.5px 1px #fff}
 header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
-#asof{flex:1 1 110px}
+html{scrollbar-gutter:stable;background:#e0e0e2}
+#asof{flex:1 1 110px;text-wrap:balance}
 .logo{display:flex;gap:3px;align-items:flex-end;height:20px}.logo i{width:5px;border-radius:2px;background:var(--s1)}.logo i:nth-child(1){height:10px}.logo i:nth-child(2){height:20px;background:var(--bad)}.logo i:nth-child(3){height:14px;background:var(--s3)}
 h1{font-size:21px;margin:0;font-weight:550}h2{font-size:16px;margin:0;font-weight:600}
 .sub{color:var(--ink2);font-size:13px;margin:0}
 button,select,input{font:inherit;color:inherit}
-nav,.seg{display:inline-flex;gap:2px;padding:4px;border-radius:99px;box-shadow:var(--press);background:#e4e4e6;max-width:100%;overflow-x:auto;scrollbar-width:none}
-nav button,.seg button{border:0;background:none;border-radius:99px;padding:7px 14px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav,.seg{position:relative;isolation:isolate;display:inline-flex;gap:2px;padding:4px;border-radius:99px;box-shadow:var(--press);background:#e4e4e6;max-width:100%;overflow-x:auto;scrollbar-width:none}
+nav button,.seg button{position:relative;flex:none;transition:color .25s;border:0;background:none;border-radius:99px;padding:7px 14px;color:var(--ink2);cursor:pointer;white-space:nowrap}
 nav button:hover,.seg button:hover{color:var(--ink)}
-nav button[aria-selected=true],.seg button[aria-pressed=true]{color:var(--ink);font-weight:600;background:linear-gradient(145deg,#fbfbfb,#ececee);box-shadow:2px 3px 7px #00000026,-1px -1px 3px #fff}
+nav button[aria-selected=true],.seg button[aria-pressed=true]{color:var(--ink);font-weight:600}
+nav button[aria-selected=true]::before,.seg button[aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:99px;background:linear-gradient(145deg,#fbfbfb,#ececee);box-shadow:2px 3px 7px #00000026,-1px -1px 3px #fff}
 nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:var(--bad);border-radius:99px;padding:1px 7px;margin-left:6px}
 .acts{margin-left:auto;display:flex;gap:10px}
 .btn{position:relative;display:inline-block;border:0;border-radius:99px;padding:8px 16px;cursor:pointer;font:inherit;background:linear-gradient(145deg,#fafafa,#e8e8ea);box-shadow:4px 5px 11px #0000001f,-3px -3px 8px #fff}.btn:hover{background:#fbfbfb}.btn:active{box-shadow:var(--press)}.btn.main{background:var(--ink);color:#fff;box-shadow:4px 5px 11px #0000003a}.btn:disabled{opacity:.6}
@@ -37,6 +39,7 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .tile:hover{transform:translateY(-2px);box-shadow:9px 13px 24px #0000002b,-5px -5px 12px #fff,inset 1px 1px 1px #fff}
 .tile .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.tile .pic svg{width:100%;height:100%;overflow:visible}
 .tile .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:8px;font-size:15px}.tile .cap b{font-size:19px;font-weight:650;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}.tile .cap b small{font-size:13px;font-weight:500}
+.tile .when{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile svg text{fill:var(--ink2);font-size:10px}.tile svg text.mid{fill:var(--ink);font-size:26px;font-weight:600}
 .soft{filter:drop-shadow(1.5px 2.5px 2px #0000003d)}
 .race{width:100%;display:grid;gap:clamp(5px,1.4vh,14px)}.race div{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.race b{font-weight:600}
@@ -50,6 +53,15 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .anim .draw{stroke-dasharray:1;animation:draw 1.1s ease-out backwards .4s}@keyframes draw{from{stroke-dashoffset:1}}
 .anim .fade{animation:fade .6s ease-out backwards .9s}@keyframes fade{from{opacity:0}}
 .anim .needle{animation:needle 1s cubic-bezier(.3,1.4,.5,1) backwards .4s}@keyframes needle{from{transform:rotate(-120deg)}}
+/* moving between tabs: the old tab leaves one way, the new one settles in from the other */
+.leave:not(.one) #main,.leave #filters{animation:leave .18s ease-in forwards}@keyframes leave{to{opacity:0;transform:translateX(calc(var(--d)*-1*var(--go))) scale(.985)}}
+.leave .tile{animation:gather .24s ease-in forwards;animation-delay:0s}@keyframes gather{to{opacity:0;transform:translate(calc(var(--x)*.45),calc(var(--y)*.45)) scale(.78)}}
+.leave .tile.picked{z-index:1;animation-name:lift}@keyframes lift{45%{opacity:1;transform:scale(1.05)}to{opacity:0;transform:scale(1.12)}}
+.enter #filters>*,.enter:not(.one) #main>*{animation:settle .55s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--i,0)*45ms)}@keyframes settle{from{opacity:0;transform:translate(calc(var(--d)*var(--go)),12px) scale(.975)}}
+.enter .offs li{animation:drop .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(.14s + var(--i,0)*35ms)}@keyframes drop{from{opacity:0;transform:translateY(14px) scale(.9)}}
+.enter tr.r{animation:line .4s ease-out backwards;animation-delay:calc(.16s + var(--i,0)*26ms)}@keyframes line{from{opacity:0;transform:translateY(10px)}}
+.enter td.f,.enter td.h{animation:light .6s ease-out backwards .55s}@keyframes light{from{background-color:transparent}}
+@media(max-width:860px){.enter.show .acts{animation:fresh .4s ease-out backwards}}@keyframes fresh{from{opacity:0;transform:translateY(-8px)}}
 .pulse{animation:pulse 1s ease-in-out 3}@keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--bad)}}}
 /* numbers that look off */
 .offs{border-radius:22px;padding:14px 18px;margin-bottom:14px;background:linear-gradient(145deg,#f8f8f8,#ececee);box-shadow:var(--up)}
@@ -83,10 +95,10 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 .bad{color:var(--bad)}.bad:empty{display:none}
 .iform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.iform label,.iform p{flex-basis:100%}.iform input{flex:1;min-width:180px}
 @media(max-width:860px){
-.wrap{padding:8px}.panel{border-radius:26px;padding:14px 12px 14px}header{gap:8px 10px;margin-bottom:10px}h1{font-size:18px}
+:root{--go:16px}.wrap{padding:8px}.panel{border-radius:26px;padding:14px 12px 14px}header{gap:8px 10px;margin-bottom:10px}h1{font-size:18px}
 nav{order:3;width:100%}nav button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
-.tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile svg text{font-size:12px}
+.tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
 .race{gap:4px}.race div{font-size:12px;grid-template-columns:26px 1fr auto;gap:6px}.race i{height:9px}.race div:nth-child(4){display:none}
 .offs ul{grid-template-columns:1fr;max-height:264px;overflow:auto}}
 </style>
@@ -171,7 +183,7 @@ function lines(xs,series,unit,label,W=600){ // xs dates, series [name,color,[v|n
  xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:L,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+=`<rect class="hit" x="${a}" y="${Tp}" width="${Math.max(1,b-a)}" height="${H-Tp-B}"${tip(`<div>${fd(d,1)}</div>`+series.map(z=>row(z[2][i]==null?'–':nf(z[2][i])+' '+unit,z[0],z[1])).join(''))}/>`});
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
 function kmCols(U,a,b){const weekly=gap(a,b)>62,ty=TYPES.filter(t=>U.some(u=>u.type===t[0]&&u.km.length)),cols=[];
- for(let d=a;d<=b;){const e=weekly?(x=>x>b?b:x)(add(d,6-(new Date(T(d)).getUTCDay()+6)%7)):d;
+ for(let d=a;d<=b;){const e=weekly?(x=>x>b?b:x)(add(d,6-new Date(T(d)).getUTCDay())):d;
   cols.push({a:d,b:e,lab:fd(d),title:d===e?new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'}):`${fd(d)} to ${fd(e,1)}`,v:ty.map(()=>0)});d=add(e,1)}
  let i;for(const u of U){const k=ty.findIndex(t=>t[0]===u.type);i=0;for(const x of u.km){if(x[2]==null||!inR(x[0],a,b))continue;while(cols[i].b<x[0])i++;cols[i].v[k]+=x[2]}}
  return {cols,weekly,series:ty.map(t=>[t[1],t[2]])}}
@@ -181,10 +193,10 @@ function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of 
 /* ---------- overview tiles ---------- */
 const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['gb','#5f7dff','#2340cf'],['gk','#55565b','#232427'],['gg','#35cf8b','#0b8a51'],['gr','#ff7350','#d02c0c'],['gl','#fdfdfd','#cfcfd3']].map(([i,a,b])=>'<linearGradient id="'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9f60" stop-opacity=".3"/><stop offset="1" stop-color="#0f9f60" stop-opacity="0"/></linearGradient></defs></svg>';
 const pic=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>';
-function pBars(cols){const W=220,H=130,m=Math.max(...cols.map(c=>c.v),1),bw=W/cols.length,w=Math.min(20,bw*.62),ev=Math.ceil(cols.length/5);
- return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=i===cols.length-1;return '<g'+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
-function pHeat(day){const end=D.to,wd=(new Date(T(end)).getUTCDay()+6)%7,start=add(end,-28-wd),c=22,g=5,m=Math.max(...Object.values(day),1);let s='';
- 'MTWTFSS'.split('').forEach((l,i)=>s+='<text x="'+(i*(c+g)+c/2)+'" y="9" text-anchor="middle">'+l+'</text>');
+function pBars(cols){const W=220,H=130,m=Math.max(...cols.map(c=>c.v),1),bw=W/cols.length,w=Math.min(20,bw*.62),ev=Math.ceil(cols.length/7);
+ return pic(W,H,cols.map((c,i)=>{const h=Math.max(w,(H-20)*c.v/m),x=i*bw+(bw-w)/2,l=c.on;return '<g'+(c.fut?' opacity=".45"':'')+tip(row(nf(c.v)+' km',c.t))+'><rect x="'+i*bw+'" y="0" width="'+bw+'" height="'+(H-18)+'" fill="transparent"/><rect class="soft gy" style="--i:'+i+'" x="'+x+'" y="'+(H-18-h)+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w/2,6)+'" fill="url(#'+(l?'gb':'gl')+')"/></g>'+((cols.length-1-i)%ev===0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(c.l)+'</text>':'')}).join(''))}
+function pHeat(day){const end=D.to,wd=new Date(T(end)).getUTCDay(),start=add(end,-28-wd),c=22,g=5,m=Math.max(...Object.values(day),1);let s='';
+ 'SMTWTFS'.split('').forEach((l,i)=>s+='<text x="'+(i*(c+g)+c/2)+'" y="9" text-anchor="middle">'+l+'</text>');
  for(let i=0;i<35;i++){const d=add(start,i),v=day[d]||0,x=(i%7)*(c+g),y=14+Math.floor(i/7)*(c+g),fut=d>end,o=v?.22+.78*v/m:0;
   s+='<g'+(fut?'':tip(row(nf(v)+' km',new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}))))+'><rect class="soft" x="'+x+'" y="'+y+'" width="'+c+'" height="'+c+'" rx="6" fill="url(#gl)"'+(fut?' opacity=".45"':'')+'/>'+(o?'<rect class="cell" style="--i:'+i+'" x="'+x+'" y="'+y+'" width="'+c+'" height="'+c+'" rx="6" fill="url(#gb)" fill-opacity="'+o.toFixed(2)+'"/>':'')+'</g>'}
  return pic(184,146,s)}
@@ -201,23 +213,23 @@ function pLine(xs,ser){const W=220,H=130,m=Math.max(...ser.flatMap(z=>z.v.map(v=
  xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:0,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+='<rect class="hit" x="'+a+'" y="0" width="'+Math.max(1,b-a)+'" height="'+(H-20)+'"'+tip('<div>'+fd(d,1)+'</div>'+ser.map(z=>row(z.v[i]==null?'–':nf(z.v[i])+' h a day',z.n,z.c)).join(''))+'/>'});
  return pic(W,H,s)}
 const pRace=(L,c)=>{const m=Math.max(...L.map(x=>x.v),1);return '<div class="race">'+L.map((x,i)=>'<div><b>'+x.u.id+'</b><i class="gx" style="--i:'+i+';width:'+Math.max(4,x.v/m*100)+'%;background:linear-gradient(135deg,'+(i?(i%2?'#55565b,#2a2b2e':'#c4c5ca,#8f9096'):c)+')"></i><span>'+nf(x.v)+'</span></div>').join('')+'</div>'};
-function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,b=D.to,a=add(b,1-n),step=n===7?1:7,cols=[];
+function vOverview(){const U=D.units,tr=U.filter(isTruck),n=st.ov,b=D.to,sun=add(b,-new Date(T(b)).getUTCDay()),a=add(sun,7-n),step=n===7?1:7,cols=[];
  const day={};for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(b,-100))day[x[0]]=(day[x[0]]||0)+x[2];
- for(let e=n/step-1;e>=0;e--){const z=add(b,-e*step),y=add(z,1-step);let v=0;for(let d=y;d<=z;d=add(d,1))v+=day[d]||0;cols.push({v,l:step===1?new Date(T(z)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short'}):fd(y),t:step===1?fd(z,1):fd(y)+' to '+fd(z,1)})}
+ for(let y=a;y<add(sun,7);y=add(y,step)){const z=add(y,step-1),on=inR(b,y,z);let v=0;for(let d=y;d<=z;d=add(d,1))v+=day[d]||0;cols.push({v,on,fut:y>b,l:step===1?new Date(T(y)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short'}):fd(y),t:step===1?fd(y,1):'Sunday '+fd(y)+' to Saturday '+fd(z,1)+(z>b?', so far':'')})}
  const tot=cols.reduce((s,c)=>s+c.v,0),by=t=>tr.filter(u=>u.type===t).reduce((s,u)=>s+kmSum(u,a,b),0),tk=by('Tractor'),sk=by('Straight truck'),vk=by('Van');
  const top=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4),hl=U.map(u=>({u,v:hrLast(u)?.v||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
  const rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),xs=D.reeferDates.slice(1),fl=tr.filter(u=>u.type!=='Van'),post=fl.filter(u=>u.km.length&&u.km.at(-1)[0]>=add(b,-2)).length;
- const off=D.off.filter(o=>o.d>=add(b,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,avg=Object.entries(day).filter(([d])=>d>=add(b,-29)),driven=tk+sk+vk||1;
+ const off=D.off.filter(o=>o.d>=add(b,-29)),ok=off.filter(o=>o.k==='km').length,oh=off.length-ok,avg=Object.entries(day).filter(([d])=>d>=add(sun,-28)),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=to(a,b),driven=tk+sk+vk||1;
  const tiles=[
-  ['km','Fleet KM',nf(tot),'var(--s1)',pBars(cols),nf(tot)+' km from '+fd(a)+' to '+fd(b)],
-  ['km','Daily KM',nf(Math.round(avg.reduce((s,x)=>s+x[1],0)/(avg.length||1)))+'<small> a day</small>','var(--s1)',pHeat(day),'Kilometres each day for five weeks'],
-  ['km','KM by type',Math.round(tk/driven*100)+'%<small> tractors</small>','var(--s1)',pDonut([{v:tk,n:'Tractors',tx:nf(tk)+' km',c:'var(--s1)'},{v:sk,n:'Straight trucks',tx:nf(sk)+' km',c:'var(--s2)'}],Math.round(tk/driven*100)+'%'),'Share of KM by truck type'],
-  ['km','Most KM',top[0]?top[0].u.id:'','var(--s1)',pRace(top,'#5f7dff,#2340cf'),'Trucks with the most KM'],
-  ['reefer','Reefer hours',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day'],
-  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours at the last reading'],
-  ['km','Trucks posting',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days'],
-  ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days']];
- return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1]+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span></button>').join('')+'</div>'}
+  ['km','Fleet KM',nf(tot),'var(--s1)',pBars(cols),nf(tot)+' km from '+fd(a)+' to '+fd(b),rg],
+  ['km','Daily KM',nf(Math.round(avg.reduce((s,x)=>s+x[1],0)/(avg.length||1)))+'<small> a day</small>','var(--s1)',pHeat(day),'Average kilometres a day, '+to(add(sun,-28),b),to(add(sun,-28),b)],
+  ['km','KM by type',Math.round(tk/driven*100)+'%<small> tractors</small>','var(--s1)',pDonut([{v:tk,n:'Tractors',tx:nf(tk)+' km',c:'var(--s1)'},{v:sk,n:'Straight trucks',tx:nf(sk)+' km',c:'var(--s2)'}],Math.round(tk/driven*100)+'%'),'Share of KM by truck type, '+rg,rg],
+  ['km','Most KM',top[0]?top[0].u.id:'','var(--s1)',pRace(top,'#5f7dff,#2340cf'),'Trucks with the most KM, '+rg,rg],
+  ['reefer','Reefer hours',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(xs.at(-1))+' reading','Average a day at '+fd(xs.at(-1))],
+  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'','var(--s3)',pRace(hl,'#35cf8b,#0b8a51'),'Units with the most reefer hours from their reading before to '+fd(xs.at(-1)),'Since last good reading'],
+  ['km','Trucks posting',post+'<small> of '+fl.length+'</small>','var(--s1)',pGauge(post,fl.length),post+' of '+fl.length+' trucks posted KM in the last 3 days',to(add(b,-2),b)],
+  ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pDonut([{v:oh,n:'Reefer hours',tx:oh,c:'url(#gr)'},{v:ok,n:'Daily KM',tx:ok,c:'var(--s2)'}],off.length),off.length+' numbers look off in the last 30 days',to(add(b,-29),b)]];
+ return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'" aria-label="'+esc(t[1]+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
 
 /* ---------- status from the fleet site ---------- */
 const ST={oos:['Out of service','var(--bad)'],minor:['Minor issue','var(--warn)'],min:['Minor issue','var(--warn)'],shop:['In shop','var(--warn)'],sto:['Storage','var(--ink2)']};
@@ -262,19 +274,32 @@ function openUnit(id){const u=D.units.find(x=>x.id===id);if(!u)return;const b=D.
 function meter(g,c){const xs=g.slice(1).map(x=>x[0]);return lines(xs,[['since the reading before',c,g.slice(1).map((x,i)=>Math.round((x[1]-g[i][1])/Math.max(1,gap(g[i][0],x[0]))*10)/10)]],'h a day','Reefer hours per day at each reading',740)+'<p class="sub">Average hours a day between readings.</p>'}
 /* ---------- page ---------- */
 const seg=(k,o)=>'<div class="seg">'+o.map(([v,l])=>'<button data-set="'+k+'" data-v="'+v+'" aria-pressed="'+(String(st[k])===String(v))+'">'+l+'</button>').join('')+'</div>';
-function filters(){if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[7,'7 days'],[28,'4 weeks'],[91,'13 weeks']]);return}
+function filters(){if(st.tab==='overview'){$('filters').innerHTML=seg('ov',[[7,'This week'],[28,'4 weeks'],[91,'13 weeks']]);return}
  const [a,b]=span();$('filters').innerHTML=(st.tab==='km'?seg('days',[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']])+'<label>From <input type="date" id="f1" value="'+a+'" min="'+D.kmFrom+'" max="'+D.to+'"></label><label>To <input type="date" id="f2" value="'+b+'" min="'+D.kmFrom+'" max="'+D.to+'"></label>':'')
  +'<select id="ty" aria-label="Unit type"><option value="">All types</option>'+TYPES.map(t=>'<option value="'+t[0]+'"'+(st.type===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select><input id="q" type="search" inputmode="numeric" placeholder="Unit number" aria-label="Unit number" size="12" value="'+esc(st.q)+'">'
  +(st.tab==='km'||st.tab==='reefer'?seg('show',[['both','Both'],['read','Readings'],['diff','Differences']]):'')}
-function render(keep){tips.length=0;$('tip').hidden=true;const n=D.off.filter(o=>o.d>=add(D.to,-29)).length;$('wrap').classList.toggle('one',st.tab==='overview');
- $('nav').innerHTML=TABS.map(([k,l])=>'<button role="tab" data-go="'+k+'" aria-selected="'+(st.tab===k)+'">'+l+(k==='look'&&n?'<em>'+n+'</em>':'')+'</button>').join('');if(!keep)filters();
- $('main').innerHTML={overview:vOverview,km:vKm,reefer:vReefer,units:vUnits,look:vLook}[st.tab]();anim=false}
+/* the tab on screen, and the one that is on its way out */
+let shown=null,out=null;const pills={},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function slide(box,key,still){const b=box.querySelector('[aria-selected=true],[aria-pressed=true]');if(!b)return;const p=pills[key],l=b.offsetLeft,w=b.offsetWidth;pills[key]=[l,w];
+ if(p&&!still&&!calm()&&(p[0]!==l||p[1]!==w))b.animate({left:[p[0]-l+'px','0px'],right:[l+w-p[0]-p[1]+'px','0px']},{duration:460,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::before'})}
+function drawNav(){const N=$('nav'),n=D.off.filter(o=>o.d>=add(D.to,-29)).length;if(!N.firstChild)N.innerHTML=TABS.map(([k,l])=>'<button role="tab" data-go="'+k+'">'+l+(k==='look'?'<em></em>':'')+'</button>').join('');
+ for(const b of N.children)b.setAttribute('aria-selected',b.dataset.go===st.tab);const e=N.querySelector('em');e.textContent=n;e.hidden=!n;slide(N,'nav');
+ const b=N.querySelector('[aria-selected=true]');if(N.scrollWidth>N.clientWidth)N.scrollTo({left:b.offsetLeft-(N.clientWidth-b.offsetWidth)/2,behavior:calm()||!shown?'auto':'smooth'})}
+function go(k){if(k===st.tab)return;const w=$('wrap'),at=x=>TABS.findIndex(t=>t[0]===x);st.tab=k;w.style.setProperty('--d',at(k)<at(shown)?-1:1);if(calm()||!shown){render();return}
+ drawNav();if(out)return;w.classList.remove('enter');w.classList.add('leave');out=setTimeout(render,shown==='overview'?230:170)}
+const order=(q,max)=>[...document.querySelectorAll(q)].slice(0,max).forEach((e,i)=>e.style.setProperty('--i',i));
+function render(keep){clearTimeout(out);out=null;tips.length=0;$('tip').hidden=true;const w=$('wrap'),sw=shown!==st.tab;if(sw){anim=true;keep=0}
+ w.classList.remove('leave');w.classList.toggle('enter',sw);w.classList.toggle('show',sw&&shown==='overview');w.classList.toggle('one',st.tab==='overview');drawNav();if(!keep)filters();
+ $('main').innerHTML={overview:vOverview,km:vKm,reefer:vReefer,units:vUnits,look:vLook}[st.tab]();
+ for(const s of document.querySelectorAll('.seg')){const d=s.firstElementChild.dataset;slide(s,d.set||('only'in d?'only':'look'),sw)}
+ if(sw){order('#filters>*',9);order('#main>*',6);order('.offs li',9);const R=[...document.querySelectorAll('#main tbody tr:not(.tot)')].slice(0,14);if(R.length&&R[0].cells.length<45)R.forEach((e,i)=>{e.classList.add('r');e.style.setProperty('--i',i)})}
+ anim=false;shown=st.tab}
 function findCell(c){let t=document.querySelector('td[data-c="'+c+'"]');if(!t)return;const s=t.closest('.scroll');s.scrollIntoView({block:'start',behavior:'smooth'});s.scrollTo({left:t.offsetLeft-s.clientWidth/2,top:t.offsetTop-s.clientHeight/2,behavior:'smooth'});t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse')}
 addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.target===$('dlg'))$('dlg').close();return}const d=t.dataset;
- if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){scrollTo(0,0);location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov';render()}});
+ if(d.u)openUnit(d.u);else if('close'in d)$('dlg').close();else if(d.find)findCell(d.find);else if('only'in d){st.only=!!d.only;render(1)}else if(d.go){scrollTo(0,0);if(t.classList.contains('tile'))t.classList.add('picked');location.hash=d.go}else if(d.look){st.look=d.look;render(1)}else if(d.set){st[d.set]=d.set==='show'?d.v:+d.v;anim=d.set==='ov';render()}});
 addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
 addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D){st.tab=h;render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D)go(h)});
 function stamp(){D.to=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
  $('asof').textContent=`KM to ${fd(D.to)} · Reefer hours to ${fd(D.reeferDates.at(-1))}`;$('asof').title='Updated '+new Date(D.built).toLocaleString('en-CA');findOff()}
 addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved();try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
