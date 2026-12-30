@@ -5,5 +5,6 @@ Dashboard of daily truck KM and reefer hours for the fleet: https://masterschedu
 - `index.html` is the page, `import.js` the two header buttons, `core.js` the reading and counting rules.
 - `data.json` holds the numbers. `Update-Dashboard.ps1` on the office PC builds it from the daily KM tracker, the KM chat export and the reefer hours sheet. It uses `core.js` too.
 - **Import KM chat** and **Check reefer hours** read a file in the browser and save only the numbers to `public/kmReefer` in the burnac-fleet Firestore project, after signing in with the fleet team password. The page puts them on top of `data.json`: the tracker wins for days it has, and the newest reefer sheet wins.
+- **The usual reefer sheet:** `.github/workflows/reefer.yml` downloads it from its SharePoint link about every 10 minutes and `tools/pull-reefer.js` writes `reefer.json`. Check reefer hours uses that by default; choosing a file is the second option. The link is the repository secret `REEFER_LINK`; if the sheet gets a new link, change the secret.
 - When `core.js` or `import.js` changes, raise the `?v=` number in `index.html`.
 - This repo and page are public. No driver names, plates, VINs or the reefer sheet's link go in here.

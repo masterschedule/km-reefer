@@ -6,7 +6,8 @@
 const SAVED='https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/kmReefer';
 
 /* ---------- saved imports, put on top of data.json ---------- */
-async function loadSaved(){try{const r=await fetch(SAVED,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const f=(await r.json()).fields||{};
+async function loadSaved(){const usual=usualSheet(),s=await savedImports();return {...(s||{at:''}),usual:await usual}}
+async function savedImports(){try{const r=await fetch(SAVED,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const f=(await r.json()).fields||{};
  return {km:f.km?JSON.parse(f.km.stringValue):null,reefer:f.reefer?JSON.parse(f.reefer.stringValue):null,at:f.at?.stringValue||''}}catch(e){return null}}
 // The tracker always wins: imported KM only counts for days after the tracker's last date.
 function applyKm(km){for(const u of D.units){const n=km[u.id];if(!n)continue;const o=Object.fromEntries(u.km.map(x=>[x[0],x[1]]));let ch=false;
@@ -14,7 +15,7 @@ function applyKm(km){for(const u of D.units){const n=km[u.id];if(!n)continue;con
 // The sheet is used whole, and only when it is newer than the one already shown.
 function applyReefer(s){if(!s||!s.dates?.length||(D.reeferModified&&s.modified<=D.reeferModified))return;D.reeferModified=s.modified;D.reeferDates=s.dates;
  for(const u of D.units){u.hr=KMR.hourRows(s.h[u.id]);u.notes=s.notes[u.id]||{}}}
-function applySaved(s){if(!s)return;if(s.km)applyKm(s.km);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
+function applySaved(s){if(!s)return;if(s.km)applyKm(s.km);if(s.usual)applyReefer(s.usual);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
 
 /* ---------- sign-in and saving ---------- */
 let fb=null;
@@ -58,18 +59,21 @@ async function readChat(file){show('Import KM chat','<p>Reading the chat…</p>'
   ${put.length?saveBtn('Save to the dashboard'):''}`)
  }catch(e){show('Import KM chat',`<p>${esc(e.message)}</p><p><label class="btn main">Choose another file<input type="file" id="ichat" accept=".zip,.txt" class="fi"></label></p>`)}}
 
-// Chrome and Edge on a computer can remember the chosen file, so the next check is one click.
-const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('km-reefer',1);o.onupgradeneeded=()=>o.result.createObjectStore('files');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('files',mode),r=fn(t.objectStore('files'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>no(t.error)}});
-const canRemember='showOpenFilePicker'in window;
-async function checkReefer(){pending=null;let h=null;if(canRemember)try{h=await store('readonly',s=>s.get('reefer'));if(h&&await h.requestPermission({mode:'read'})!=='granted')h=null}catch(e){h=null}
- if(h){try{return await readSheet(await h.getFile(),1)}catch(e){return askSheet('The sheet you chose last time could not be opened. It may have been moved. Choose it again.')}}askSheet()}
-const pickBtn=(l,c=' main')=>canRemember?`<button class="btn${c}" id="ipick">${l}</button>`:`<label class="btn${c}">${l}<input type="file" id="isheet" accept=".xlsx,.xlsm" class="fi"></label>`;
+// The usual sheet: a GitHub job reads its SharePoint link every 10 minutes into reefer.json (.github/workflows/reefer.yml),
+// because a browser may not read SharePoint files from another site.
+const GH='https://api.github.com/repos/masterschedule/km-reefer/',when=t=>new Date(t).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+async function usualSheet(now){if(now)try{const r=await fetch(GH+'contents/reefer.json',{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(8000)});if(r.ok)return await r.json()}catch(e){}
+ try{const r=await fetch('reefer.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});return r.ok?await r.json():null}catch(e){return null}}
+async function lastRead(){try{const r=await fetch(GH+'actions/workflows/reefer.yml/runs?status=completed&per_page=10',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return null;const w=(await r.json()).workflow_runs,g=w.find(x=>x.conclusion==='success');return {ok:w[0]?.conclusion==='success',at:g?.updated_at}}catch(e){return null}}
+async function checkReefer(){pending=null;show('Check reefer hours','<p>Getting the usual sheet…</p>');const [s,run]=await Promise.all([usualSheet(1),lastRead()]);if(!dlg.open)return;
+ if(!s)return askSheet('The usual sheet could not be reached. Try again in a minute, or choose a file.');report({odd:[],...s},run||{})}
+const pickBtn=(l,c=' main')=>`<label class="btn${c}">${l}<input type="file" id="isheet" accept=".xlsx,.xlsm" class="fi"></label>`;
 const linkRow=()=>{let l='';try{l=localStorage.getItem('reefer_link')||''}catch(e){}return `<button class="btn" id="iopen">Open the sheet online</button>${l?' <button class="btn" id="irelink">Change link</button>':''}`};
-function askSheet(note){show('Check reefer hours',`<p>${note?esc(note):`Choose <b>reefer hours dispatch.xlsx</b>. On the office PC it is in Documents, Trucks. Anywhere else, download a copy from SharePoint first.${canRemember?' This browser remembers it, so next time is one click.':''}`}</p><p>${pickBtn('Choose the sheet')} ${linkRow()}</p><p class="sub">The sheet is only read, never changed. You see what is new before anything is saved.</p>`)}
-async function pickSheet(){let h;try{[h]=await showOpenFilePicker({types:[{description:'Excel workbook',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}]})}catch(e){if(e.name==='AbortError')return;return say('The file could not be opened.')}
- if(await readSheet(await h.getFile()))try{await store('readwrite',s=>s.put(h,'reefer'))}catch(e){}}
-async function readSheet(file,again){show('Check reefer hours','<p>Reading the sheet…</p>');
- try{const s=await KMR.readReefer(new Uint8Array(await file.arrayBuffer()));if(!s.modified)s.modified=new Date(file.lastModified).toISOString();
+function askSheet(note){show('Check reefer hours',`<p>${esc(note)}</p><p><button class="btn main" id="iusual">Use the usual sheet</button> ${pickBtn('Choose a file','')} ${linkRow()}</p>`)}
+async function readSheet(file){show('Check reefer hours','<p>Reading the file…</p>');
+ try{const s=await KMR.readReefer(new Uint8Array(await file.arrayBuffer()));if(!s.modified)s.modified=new Date(file.lastModified).toISOString();report(s,null)}catch(e){askSheet(e.message)}}
+// run = when the usual link was last read; null when the person chose a file.
+function report(s,run){
   const known=new Set(D.units.map(u=>u.id)),strange=[...new Set([...Object.keys(s.h),...Object.keys(s.notes)])].filter(x=>!known.has(x)),older=D.reeferModified&&s.modified<D.reeferModified;
   const add=[],chg=[],gone=[];for(const u of D.units){const w=Object.fromEntries(u.hr.map(x=>[x[0],x[1]])),n=s.h[u.id]||{};
    for(const d of new Set([...Object.keys(w),...Object.keys(n)])){if(w[d]==null)add.push([u.id,d,n[d]]);else if(n[d]==null)gone.push([u.id,d,w[d]]);else if(w[d]!==n[d])chg.push([u.id,d,w[d],n[d]])}}
@@ -82,17 +86,17 @@ async function readSheet(file,again){show('Check reefer hours','<p>Reading the s
    const p=prevGood(u,R,i),twin=seen[x[1]].filter(z=>z!==u.id),why=[];
    if(x[3])why.push(p?(x[1]<p[1]?'Lower than before':`Up ${nf(x[1]-p[1])} h in ${plural(KMR.days(p[0],L),'day')}`):'Does not fit the other readings');if(twin.length)why.push('Same number as '+twin.join(', '));
    if(why.length)odd.push([u.id,nf(x[1]),p?`${nf(p[1])} (${fd(p[0])})`:'',why.join('. ')])}
-  const any=add.length||chg.length||gone.length||newDates.length||notesCh;pending=any&&!older?{reefer:{h:s.h,notes:s.notes,dates:s.dates,modified:s.modified}}:null;
-  const saved=new Date(s.modified).toLocaleString('en-CA',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-  show('Check reefer hours',`<p>Newest readings: <b>${fd(L,1)}</b>. Sheet last saved: <b>${saved}</b></p>
-  <p>${older?'This copy is older than the one the page already uses, so it cannot be saved. Wait for OneDrive to finish syncing, or download a fresh copy.':any?`New since the last update: <b>${plural(add.length,'reading')}</b>${newDates.length?` (new date${newDates.length>1?'s':''} ${newDates.map(d=>fd(d)).join(', ')})`:''}${chg.length?`, <b>${nf(chg.length)} changed</b>`:''}${gone.length?`, <b>${nf(gone.length)} removed</b>`:''}${!add.length&&!chg.length&&!gone.length&&!newDates.length?', and some notes changed':''}.`:'Nothing has changed since the last update.'}</p>
+  const any=add.length||chg.length||gone.length||newDates.length||notesCh;pending=!run&&any&&!older?{reefer:{h:s.h,notes:s.notes,dates:s.dates,modified:s.modified}}:null;
+  if(run&&any&&!older){applyReefer(s);stamp();render()}
+  show('Check reefer hours',`<p>Newest readings: <b>${fd(L,1)}</b>. Sheet last saved: <b>${when(s.modified)}</b></p>
+  ${run?`<p class="sub">From the usual link${run.at?`, last read ${when(run.at)}`:''}. It is read about every 10 minutes and goes on the dashboard by itself.</p>${run.ok===false?'<p class="bad">The last try to read the link failed. These are the hours from the last good one.</p>':''}`:'<p class="sub">From the file you chose.</p>'}
+  <p>${older?(run?'The page is already using a newer copy, from a file someone saved.':'This copy is older than the one the page already uses, so it cannot be saved.'):any?`${run?'Just added':'New in this file'}: <b>${plural(add.length,'reading')}</b>${newDates.length?` (new date${newDates.length>1?'s':''} ${newDates.map(d=>fd(d)).join(', ')})`:''}${chg.length?`, <b>${nf(chg.length)} changed</b>`:''}${gone.length?`, <b>${nf(gone.length)} removed</b>`:''}${!add.length&&!chg.length&&!gone.length&&!newDates.length?', and some notes changed':''}.`:'The dashboard has everything in this sheet.'}</p>
   ${chg.length||gone.length?tbl(['Unit','Date','Was','Now'],[...chg.map(x=>[x[0],fd(x[1],1),nf(x[2]),nf(x[3])]),...gone.map(x=>[x[0],fd(x[1],1),nf(x[2]),'blank'])]):''}
   <h3>Check these for ${fd(L)} (${odd.length})</h3>${odd.length?tbl(['Unit','Reading','Good reading before','Why'],odd):'<p class="sub">Every reading fits.</p>'}
   ${blank.length?`<h3>No reading on ${fd(L)} (${blank.length})</h3><p>${blank.join(', ')}</p>`:''}
   ${strange.length?`<h3>Not on the fleet list</h3><p>${esc(strange.join(', '))}. These are left out.</p>`:''}
   ${s.odd.length?`<h3>Dates that could not be read</h3><p>${esc(s.odd.join(', '))}. Those columns are left out.</p>`:''}
-  ${pending?saveBtn('Save to the dashboard'):''}<p style="margin:14px 0 0">${linkRow()} ${pickBtn('Choose a different file','')}</p>`);return true
- }catch(e){askSheet(e.message);return false}}
+  ${pending?saveBtn('Save to the dashboard'):''}<p style="margin:14px 0 0">${pickBtn('Choose a file instead','')} ${run?'':'<button class="btn" id="iusual">Use the usual sheet</button> '}${linkRow()}</p>`)}
 // The sheet's link lets anyone who has it open the sheet, so it is never put in this public page. Each browser keeps its own copy.
 function openSheet(change){let l='';try{l=localStorage.getItem('reefer_link')||''}catch(e){}if(l&&!change){open(l,'_blank','noopener');return}
  $('isign').innerHTML=`<form id="ilink" class="iform"><label for="ilinkv">Paste the sheet's SharePoint link</label><input id="ilinkv" type="url" required placeholder="https://…sharepoint.com/…"><button class="btn main">Open</button><p class="sub">Kept in this browser only. It is not put on the public page.</p></form>`;$('ilinkv').focus()}
@@ -103,7 +107,7 @@ async function save(){const p=pending,b=$('isave');if(!p)return;b.disabled=true;
   show('Saved',`<p>${p.km?`The KM chat is on the dashboard, up to ${fd(D.to,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
  }catch(e){b.hidden=false;b.disabled=false;b.textContent='Save to the dashboard';say(e.code==='permission-denied'?'This sign-in is not allowed to save. Ask whoever manages the fleet site.':/unavailable|network/.test(e.code||'')?'Not saved. Check your internet connection and try again.':'Not saved. '+e.message)}}
 
-addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;({bchat:askChat,breefer:checkReefer,ipick:pickSheet,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
+addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;({bchat:askChat,breefer:checkReefer,iusual:checkReefer,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
 addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(e.target.id==='ichat')readChat(f);if(e.target.id==='isheet')readSheet(f)});
 addEventListener('submit',async e=>{e.preventDefault();
  if(e.target.id==='ilink'){const l=$('ilinkv').value.trim();if(!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(l))return say('That is not a SharePoint link.');try{localStorage.setItem('reefer_link',l)}catch(x){}say('');$('isign').innerHTML='';open(l,'_blank','noopener')}

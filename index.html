@@ -73,7 +73,7 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 </div>
 <div id="tip" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -208,6 +208,6 @@ addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved();try{const 
  try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
 });
 </script>
-<script src="import.js?v=2"></script>
+<script src="import.js?v=3"></script>
 </body>
 </html>

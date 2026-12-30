@@ -1,0 +1,32 @@
+# Reads the dispatch reefer hours sheet from its usual SharePoint link and saves the numbers to reefer.json.
+# The link is the repository secret REEFER_LINK. Never write it here or print it: this repo and its run logs are public.
+name: Reefer hours
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: reefer
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the sheet
+        env:
+          LINK: ${{ secrets.REEFER_LINK }}
+        run: curl -sL --fail --retry 2 --max-time 60 -c "$RUNNER_TEMP/jar" -o "$RUNNER_TEMP/reefer.xlsx" "${LINK%%\?*}?download=1"
+      - name: Read the hours
+        run: node tools/pull-reefer.js "$RUNNER_TEMP/reefer.xlsx"
+      - name: Save if changed
+        run: |
+          git add reefer.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Reefer hours updated"
+          git pull -q --rebase
+          git push -q
