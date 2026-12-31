@@ -224,6 +224,9 @@ function kmCols(U,a,b){const weekly=gap(a,b)>62,ty=TYPES.filter(t=>U.some(u=>u.t
  let i;for(const u of U){const k=ty.findIndex(t=>t[0]===u.type);i=0;for(const x of u.km){if(x[2]==null||!inR(x[0],a,b))continue;while(cols[i].b<x[0])i++;cols[i].v[k]+=x[2]}}
  return {cols,weekly,series:ty.map(t=>[t[1],t[2]])}}
 function hrLast(u){const d=D.reeferDates.at(-1),x=u.hr.find(x=>x[0]===d&&x[2]!=null);return x?{v:x[2],since:prevGood(u,u.hr,u.hr.indexOf(x))[0]}:null}
+function hrIn(U,type,a,b){let H=0,N=0;const L=[]; // hours a day from the readings taken a to b: each unit, highest first, and the average
+ for(const u of U){if(u.type!==type)continue;let h=0,n=0;u.hr.forEach((x,i)=>{if(x[2]!=null&&inR(x[0],a,b)){h+=x[2];n+=gap(prevGood(u,u.hr,i)[0],x[0])}});if(n){L.push({u,v:Math.round(h/n*10)/10});H+=h;N+=n}}
+ return {L:L.sort((x,y)=>y.v-x.v),avg:N?Math.round(H/N*10)/10:null}}
 function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of U){if(u.type!==type)continue;const i=u.hr.findIndex(x=>x[0]===d);if(i<0||u.hr[i][2]==null)continue;h+=u.hr[i][2];n+=gap(prevGood(u,u.hr,i)[0],d)}return n?Math.round(h/n*10)/10:null})}
 
 /* ---------- overview tiles ---------- */
@@ -281,7 +284,7 @@ function pPair(L){const m=Math.max(...L.map(x=>x.v||0),.01);return pic(220,132,'
 function vToday(){const t=realDay(),U=D.units,tr=U.filter(isTruck),fl=tr.filter(u=>u.type!=='Van'),got=u=>u.km.some(x=>x[0]===t),any=tr.some(got),sum=L=>L.reduce((s,u)=>s+kmSum(u,t,t),0),of=k=>sum(tr.filter(u=>u.type===k));
  const X=tr.map(u=>({u,v:kmSum(u,t,t)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v),tot=sum(tr),per=X.length?Math.round(tot/X.length):null,tk=of('Tractor'),pct=tot?Math.round(tk/tot*100):null;
  const q=new Set(fl.filter(u=>!got(u))),F=[...fl].sort((x,y)=>q.has(y)-q.has(x)||place(x)-place(y)||(x.id<y.id?-1:1)),post=fl.length-q.size;
- const rd=D.reeferDates.at(-1)===t,rt=rd?hrRate(U,'Trailer').at(-1):null,rs=rd?hrRate(U,'Straight truck').at(-1):null,hl=rd?U.filter(u=>u.type==='Trailer').map(u=>{const l=hrLast(u);return l&&{u,v:Math.round(l.v/gap(l.since,t)*10)/10}}).filter(Boolean).sort((x,y)=>y.v-x.v):[];
+ const {L:hl,avg:rt}=hrIn(U,'Trailer',t,t),rs=hrIn(U,'Straight truck',t,t).avg,rd=rt!=null||rs!=null;
  const off=D.off.filter(o=>o.d===t).sort((x,y)=>x.lvl===y.lvl?0:x.lvl==='bad'?-1:1),day=fd(t,1),noKm='No KM posted today',noHr='No reefer reading today';
  const T=(go,name,ok,val,c,pic,say,sub,none)=>[go,name,ok?val:'',c,ok?pic():'',ok?say:none+', '+day,ok?sub:none];
  return vTiles([
@@ -297,16 +300,17 @@ function vOverview(){if(st.ov<0)return vToday();const U=D.units,tr=U.filter(isTr
  for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[2];
  for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6);W.push({t:all(of('Tractor'),y,z),s:all(of('Straight truck'),y,z),on:n<2?y===a:true,d:fd(y),l:fd(y)+' to '+fd(z,1)+(z>now?', so far':'')})}
  const tot=all(tr,a,b),tk=all(of('Tractor'),a,b),X=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v),per=X.length?Math.round(tot/X.length):0,pct=tot?Math.round(tk/tot*100):0;
- const last=D.reeferDates.at(-1),xs=D.reeferDates.slice(1),rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),hl=U.filter(u=>u.type==='Trailer').map(u=>{const l=hrLast(u);return l&&{u,v:Math.round(l.v/gap(l.since,last)*10)/10}}).filter(Boolean).sort((x,y)=>y.v-x.v);
+ const to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),ix=D.reeferDates.map((d,i)=>i).filter(i=>i&&inR(D.reeferDates[i],a,b)),xs=ix.map(i=>D.reeferDates[i]),rt=hrRate(U,'Trailer'),rs=hrRate(U,'Straight truck'),{L:hl,avg:ht}=hrIn(U,'Trailer',a,b),hs=hrIn(U,'Straight truck',a,b).avg,hn=xs.length===1?'Reading of '+fd(xs[0]):xs.length+' readings, '+to(xs[0],xs.at(-1));
  const fl=tr.filter(u=>u.type!=='Van'),q=new Set(fl.filter(u=>!u.km.some(x=>inR(x[0],a,b)))),F=[...fl].sort((x,y)=>q.has(y)-q.has(x)||place(x)-place(y)||(x.id<y.id?-1:1)),post=fl.length-q.size;
- const off=D.off.filter(o=>inR(o.d,a,b)).sort((x,y)=>x.lvl!==y.lvl?(x.lvl==='bad'?-1:1):x.d<y.d?1:x.d>y.d?-1:0),to=(x,y)=>x===y?fd(x):fd(x)+' to '+fd(y),rg=rng(a,b),was=n===1?all(tr,add(a,-7),add(a,-1)):0,ch=was?Math.round((tot-was)/was*100):0;
+ const off=D.off.filter(o=>inR(o.d,a,b)).sort((x,y)=>x.lvl!==y.lvl?(x.lvl==='bad'?-1:1):x.d<y.d?1:x.d>y.d?-1:0),rg=rng(a,b),was=n===1?all(tr,add(a,-7),add(a,-1)):0,ch=was?Math.round((tot-was)/was*100):0;
  const tiles=[
   ['km','Daily KM',nf(tot),'var(--s1)',pWeeks(day,sun,a,b),'Fleet total '+nf(tot)+' km, '+rg,was?to(a,b)+' · '+(ch?(ch<0?'down ':'up ')+Math.abs(ch)+'% in a week':'same as the week before'):rg],
   ['km','KM per truck',nf(per),'var(--s1)',innerWidth<=860?pDots(X,'km',X.length?per:null,'#3f5df0',4):pNums(X,'km',X.length?per:null),'Average '+nf(per)+' km for each of '+X.length+' trucks that drove, '+rg,'<span class="wide">Truck numbers, placed by KM, </span>'+to(a,b)],
   ['km','KM by type',pct+'%<small> tractors</small>','var(--s1)',pTypes(W),'KM a week for tractors and straight trucks. Tractors drove '+pct+'%, '+rg,'<i style="background:var(--s1)"></i><span>Tractors</span><i style="background:var(--s2)"></i><span>Straight trucks, by week</span>'],
   ['km','Most <span class="wide">and least </span>KM',X[0]?X[0].u.id:'–','var(--s1)',pEnds(X),'Trucks with the most and least KM, '+rg,rg],
-  ['reefer','Reefer hours<span class="wide"> a day</span>',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3t)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(last)+' reading. Trailers green, straight trucks black','<i style="background:var(--s3)"></i><span>Trailers</span><i style="background:var(--s2)"></i><span>Straight<span class="wide"> trucks</span></span>'],
-  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'–','var(--s3t)',innerWidth<=860?pDots(hl,'h a day',rt.at(-1),'#12a064',5):pRows(hl,'h a day'),'Reefer hours a day for each trailer since its last good reading, at '+fd(last),'<span class="wide">Trailers by hours a day, average '+rt.at(-1)+', at </span><span class="slim">Hours a day at </span>'+fd(last)],
+  ...(xs.length?[['reefer','Reefer hours<span class="wide"> a day</span>',(ht??'–')+'<small> h a trailer</small>','var(--s3t)',xs.length>1?pLine(xs,[{n:'Trailers',c:'var(--s3)',v:ix.map(i=>rt[i])},{n:'Straight trucks',c:'var(--s2)',v:ix.map(i=>rs[i])}]):pPair([{n:'Trailers',v:ht,c:'var(--s3)'},{n:'Straight trucks',v:hs,c:'var(--s2)'}]),'Average reefer hours a day per unit, '+hn+'. Trailers green, straight trucks black',xs.length>1?'<i style="background:var(--s3)"></i><span>Trailers</span><i style="background:var(--s2)"></i><span>Straight<span class="wide"> trucks, '+to(xs[0],xs.at(-1))+'</span></span>':hn],
+  ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'–','var(--s3t)',innerWidth<=860?pDots(hl,'h a day',ht,'#12a064',5):pRows(hl,'h a day'),'Reefer hours a day for each trailer, '+hn,'<span class="wide">Hours a day, average '+ht+', </span>'+to(xs[0],xs.at(-1))]]
+   :['Reefer hours<span class="wide"> a day</span>','Most reefer hours'].map(n=>['reefer',n,'','var(--s3t)','','No reefer reading, '+rg,'No reading, '+to(a,b)])),
   ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pPosted(F,q,a,b),post+' of '+fl.length+' trucks posted KM in the chat, '+rg+(q.size?'. Not posted: '+[...q].map(u=>u.id).join(', '):''),(q.size?'<span class="wide">Red has none in the chat, '+to(a,b)+'</span><span class="slim">Red: none '+to(a,b)+'</span>':to(a,b)),a,b],
   ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pOff(off),off.length+' numbers look off, '+rg,(off.length>1?'<span class="wide">Worst first, </span>':'')+to(a,b),a,b]];
  return vTiles(tiles)}
