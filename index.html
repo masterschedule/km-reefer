@@ -15,7 +15,9 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#ececee,#d6d6d9) fixe
 .panel{background:linear-gradient(150deg,#efeff0,#e4e4e6);border-radius:34px;padding:18px 22px 22px;box-shadow:14px 20px 44px #00000026,-10px -10px 26px #ffffffcc,inset 1.5px 1.5px 1px #fff}
 header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
 html{scrollbar-gutter:stable;background:#e0e0e2}
-#asof{flex:1 1 110px;text-wrap:balance}
+.ttl{line-height:1.25}#asof{font-size:12px;white-space:nowrap}
+@media(min-width:861px) and (max-width:1500px){header{gap:10px 12px}.acts{gap:8px}.acts .btn{padding:8px 12px;font-size:14px}nav button{padding:7px 11px;font-size:14px}}
+@media(min-width:861px) and (max-width:1400px){.acts .btn{padding:8px 10px;font-size:13px}nav button{padding:7px 9px;font-size:13.5px}#asof{font-size:11.5px}}
 .logo{display:flex;gap:3px;align-items:flex-end;height:20px}.logo i{width:5px;border-radius:2px;background:var(--s1)}.logo i:nth-child(1){height:10px}.logo i:nth-child(2){height:20px;background:var(--bad)}.logo i:nth-child(3){height:14px;background:var(--s3)}
 h1{font-size:21px;margin:0;font-weight:550}h2{font-size:16px;margin:0;font-weight:600}
 .sub{color:var(--ink2);font-size:13px;margin:0}
@@ -109,6 +111,7 @@ tr.tot td{position:sticky;bottom:0;background:var(--wash);font-weight:600;border
 #tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px}#tip b{font-variant-numeric:tabular-nums}
 dialog{border:0;border-radius:28px;background:linear-gradient(150deg,#f3f3f4,#e8e8ea);color:var(--ink);padding:24px;width:min(780px,94vw);max-height:90vh;box-shadow:0 30px 80px #00000059}dialog::backdrop{background:#0000005c}
 dialog .x{float:right;border:0;background:linear-gradient(145deg,#fafafa,#e8e8ea);box-shadow:3px 4px 9px #0000001f,-2px -2px 6px #fff;border-radius:99px;padding:7px 15px;cursor:pointer}
+.rday{border:0;background:#e4e4e6;box-shadow:var(--press);border-radius:99px;padding:5px 12px}
 dialog h3{font-size:14px;margin:18px 0 8px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:14px}.num{border-radius:18px;padding:13px 16px;box-shadow:var(--up);background:#f4f4f5}.num b{display:block;font-size:24px;line-height:1.25}
 .empty{color:var(--ink2);padding:18px 0;margin:0}
@@ -116,7 +119,7 @@ dialog h3{font-size:14px;margin:18px 0 8px}
 .iform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.iform label,.iform p{flex-basis:100%}.iform input{flex:1;min-width:180px}
 @media(max-width:860px){
 :root{--go:16px}.wrap{padding:8px}.panel{border-radius:26px;padding:14px 12px 14px}header{gap:8px 10px;margin-bottom:10px}h1{font-size:18px}
-nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}#asof{flex-basis:100%;order:2;font-size:12px}
+nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.acts{order:4;width:100%;margin:0}.acts .btn{flex:1;padding:8px 6px;font-size:14px}.one .acts{display:none}
 .one{min-height:600px}.one .filters{margin-bottom:10px}.one .filters .seg{width:100%}.one .filters .seg button{flex:1 0 auto;padding:7px 6px;font-size:13.5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px}
 .tile{padding:11px 12px 8px;border-radius:19px}.tile .cap{font-size:12px;margin-top:4px}.tile .cap b{font-size:14px}.tile .cap b small{font-size:11px}.tile .when{font-size:11px}.tile svg text{font-size:12px}
 .grid{grid-template-rows:1.45fr 1fr 1fr 1.3fr;gap:9px}.tile{padding:9px 12px 7px}.tile .cap{margin-top:2px}.wide{display:none}.ftog{display:inline-block}.fold:not(.open)>:not(.ftog){display:none}.charts{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 8px;padding:2px 12px 14px;scrollbar-width:none}.card{flex:0 0 91%;scroll-snap-align:center;padding:12px 14px 10px}.charts.solo .card{flex-basis:100%}
@@ -127,13 +130,13 @@ nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.a
 </head>
 <body>
 <div class="wrap one" id="wrap"><div class="panel">
-<header><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><h1>KM and Reefer Hours</h1><nav role="tablist" id="nav"></nav><p class="sub" id="asof">Loading…</p><div class="acts"><button class="btn" id="bchat">Import KM chat</button><button class="btn" id="breefer">Check reefer hours</button></div></header>
+<header><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><div class="ttl"><h1>KM and Reefer Hours</h1><p class="sub" id="asof">Loading…</p></div><nav role="tablist" id="nav"></nav><div class="acts"><button class="btn" id="bchat">Import KM chat</button><button class="btn" id="breport">Import truck report</button><button class="btn" id="breefer">Check reefer hours</button></div></header>
 <div class="filters" id="filters"></div>
 <main id="main"></main>
 </div></div>
 <div id="tip" popover="manual" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="core.js?v=6"></script>
+<script src="core.js?v=7"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -371,13 +374,13 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t
 function stamp(){D.posted=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.repDays=Object.keys(D.report||{}).sort();D.to=D.posted;
  for(const u of D.units){const r=D.repDays.filter(d=>D.report[d][u.id]).map(d=>[d,D.report[d][u.id]]);Object.assign(u,KMR.backup(u.km,isTruck(u)?r:[]));u.rm=new Map(isTruck(u)?r:[]);u.cm=new Map(u.km.map(x=>[x[0],x]))}
  D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
- $('asof').textContent=`${D.repDays.length?`KM chat to ${fd(D.posted)} · Truck report to ${fd(D.repDays.at(-1))}`:`KM to ${fd(D.posted)}`} · Reefer hours to ${fd(D.reeferDates.at(-1))}`;$('asof').title='Updated '+new Date(D.built).toLocaleString('en-CA');findOff()}
+ $('asof').textContent=`${D.repDays.length?`KM chat ${fd(D.posted)} · Report ${fd(D.repDays.at(-1))}`:`KM to ${fd(D.posted)}`} · Reefer ${fd(D.reeferDates.at(-1))}`;$('asof').title='Updated '+new Date(D.built).toLocaleString('en-CA');findOff()}
 addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved(),report=fetch('report.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null);try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
- applySaved(await saved);D.report=(await report)?.days;stamp();
+ applySaved(await saved);D.report={...D.report,...(await report)?.days};stamp();
  const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.tab=h;render();
  try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
 });
 </script>
-<script src="import.js?v=7"></script>
+<script src="import.js?v=8"></script>
 </body>
 </html>

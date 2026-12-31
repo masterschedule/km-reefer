@@ -128,6 +128,39 @@ function hourDiffs(byDate) {
 /* ---------- what the page uses ---------- */
 const pack = R => R.map(x => x.flag ? [x.d, x.v, x.diff, x.flag] : [x.d, x.v, x.diff]);
 const kmRows = o => pack(kmDiffs(o || {})), hourRows = o => pack(hourDiffs(o || {}));
+/* ---------- the Omnitracs "Telematics Diagnostics" file, .csv or .xlsx ----------
+   Keeps only truck number -> odometer, and the day (the newest Last Contact Time in the file). Driver names and positions are dropped. */
+function csvRows(t) {
+  const out = []; let row = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (q) { if (x !== '"') c += x; else if (t[i + 1] === '"') { c += '"'; i++; } else q = false; }
+    else if (x === '"') q = true;
+    else if (x === ',') { row.push(c); c = ''; }
+    else if (x === '\n') { row.push(c.replace(/\r$/, '')); out.push(row); row = []; c = ''; }
+    else c += x;
+  }
+  if (c || row.length) { row.push(c.replace(/\r$/, '')); out.push(row); }
+  return out;
+}
+async function readReport(bytes) {
+  const zip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  if (!zip && bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error('This is the old Excel format (.xls). Open it in Excel, save it as .xlsx, and choose that file.');
+  const all = zip ? Object.entries((await sheet(bytes)).rows).sort((a, b) => a[0] - b[0]).map(x => x[1]) : csvRows(utf8(bytes).replace(/^\uFEFF/, ''));
+  const at = all.slice(0, 15).findIndex(r => Object.values(r).some(v => String(v).trim() === 'Equipment ID')), head = at < 0 ? {} : all[at];
+  const col = n => Object.keys(head).find(k => String(head[k]).trim() === n), U = col('Equipment ID'), O = col('Odometer'), C = col('Last Contact Time');
+  if (U == null || O == null) throw new Error('This is not the Telematics Diagnostics report. It needs the columns Equipment ID and Odometer.');
+  const km = {}; let day = null;
+  for (const r of all.slice(at + 1)) {
+    const id = uid(r[U]), v = Number(r[O]), t = C == null ? '' : r[C];
+    if (!/^\d{3}$/.test(id)) continue;
+    if (r[O] !== '' && v > 0) km[id] = Math.round(v);
+    const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(t), d = m ? `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : typeof t === 'number' && t > 40000 ? serial(Math.floor(t)) : null;
+    if (d && (!day || d > day)) day = d;
+  }
+  if (Object.keys(km).length < 15) throw new Error('Only ' + Object.keys(km).length + ' trucks with an odometer were found, so this file does not look complete.');
+  return { day, km };
+}
 /* ---------- the truck report (backup for the chat) ----------
    The chat (and the tracker built from it) is the main source: every KM on the dashboard comes from it. The Omnitracs report,
    one odometer a day at about 9 AM, is only shown next to it in the side-by-side table. It never fills in or changes a chat number.
@@ -158,5 +191,5 @@ function backup(km, rep) {
   for (const [d, v] of Object.entries(rk)) if (v > 0 && !posted.has(d)) used[d] = v;
   return { used, rk, stuck, off, odd };
 }
-root.KMR = { backup, unzip, utf8, sheet, serial, days, uid, parseChat, readReefer, kmRows, hourRows };
+root.KMR = { backup, readReport, unzip, utf8, sheet, serial, days, uid, parseChat, readReefer, kmRows, hourRows };
 })(typeof window === 'undefined' ? globalThis : window);

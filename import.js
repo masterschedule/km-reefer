@@ -1,5 +1,5 @@
 'use strict';
-/* The two header buttons: Import KM chat, Check reefer hours.
+/* The three header buttons: Import KM chat, Import truck report, Check reefer hours.
    The chosen file is read in this browser and never uploaded. Only unit numbers, dates, KM, hours and the sheet's short
    notes are saved, and which odd numbers someone marked as checked, in the fleet site's database (document public/kmReefer), after signing in with the fleet team password.
    Anyone can read that document; only signed-in fleet users can write it. */
@@ -8,14 +8,14 @@ const SAVED='https://firestore.googleapis.com/v1/projects/burnac-fleet/databases
 /* ---------- saved imports, put on top of data.json ---------- */
 async function loadSaved(){const usual=usualSheet(),s=await savedImports();return {...(s||{at:''}),usual:await usual}}
 async function savedImports(){try{const r=await fetch(SAVED,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const f=(await r.json()).fields||{};
- return {km:f.km?JSON.parse(f.km.stringValue):null,reefer:f.reefer?JSON.parse(f.reefer.stringValue):null,checked:f.checked?JSON.parse(f.checked.stringValue):{},at:f.at?.stringValue||''}}catch(e){return null}}
+ return {km:f.km?JSON.parse(f.km.stringValue):null,reefer:f.reefer?JSON.parse(f.reefer.stringValue):null,report:f.report?JSON.parse(f.report.stringValue):null,checked:f.checked?JSON.parse(f.checked.stringValue):{},at:f.at?.stringValue||''}}catch(e){return null}}
 // The tracker always wins: imported KM only counts for days after the tracker's last date.
 function applyKm(km){for(const u of D.units){const n=km[u.id];if(!n)continue;const o=Object.fromEntries(u.km.map(x=>[x[0],x[1]]));let ch=false;
  for(const [d,v] of Object.entries(n))if(d>D.trackerTo&&typeof v==='number'){o[d]=v;ch=true;if(!D.chatTo||d>D.chatTo)D.chatTo=d}if(ch)u.km=KMR.kmRows(o)}}
 // The sheet is used whole, and only when it is newer than the one already shown.
 function applyReefer(s){if(!s||!s.dates?.length||(D.reeferModified&&s.modified<=D.reeferModified))return;D.reeferModified=s.modified;D.reeferDates=s.dates;
  for(const u of D.units){u.hr=KMR.hourRows(s.h[u.id]);u.notes=s.notes[u.id]||{}}}
-function applySaved(s){D.checked=s?.checked||{};if(!s)return;if(s.km)applyKm(s.km);if(s.usual)applyReefer(s.usual);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
+function applySaved(s){D.checked=s?.checked||{};D.report=s?.report||{};if(!s)return;if(s.km)applyKm(s.km);if(s.usual)applyReefer(s.usual);if(s.reefer)applyReefer(s.reefer);if(s.at>D.built)D.built=s.at}
 
 /* ---------- sign-in and saving ---------- */
 let fb=null;
@@ -29,6 +29,7 @@ async function saveShared(part){const ref=fb.db.doc('public/kmReefer'),at=new Da
  await fb.db.runTransaction(async tx=>{const s=await tx.get(ref),o={at};
   if(part.km){const all=s.exists&&s.data().km?JSON.parse(s.data().km):{},keep={};
    for(const src of [all,part.km])for(const [u,ds] of Object.entries(src))for(const [d,v] of Object.entries(ds))if(d>D.trackerTo)(keep[u]??={})[d]=v;o.km=JSON.stringify(keep)}
+  if(part.report)o.report=JSON.stringify({...(s.exists&&s.data().report?JSON.parse(s.data().report):{}),...part.report});
   if(part.reefer){const old=s.exists&&s.data().reefer?JSON.parse(s.data().reefer):null;if(old&&old.modified>part.reefer.modified)throw new Error('Someone has already saved a newer copy of the sheet. Reload the page to see it.');o.reefer=JSON.stringify(part.reefer)}
   tx.set(ref,o,{merge:true})});return at}
 
@@ -60,6 +61,26 @@ async function readChat(file){show('Import KM chat','<p>Reading the chat…</p>'
   ${c.unread.length?`<h3>Messages that could not be read (${c.unread.length})</h3><p class="sub">No truck number was found in these. Add them to the tracker by hand if they matter.</p>${tbl(['Day','Time','Message'],c.unread.map(x=>[fd(x.d),esc(x.t),esc(x.text)]))}`:''}
   ${put.length?saveBtn('Save to the dashboard'):''}`)
  }catch(e){show('Import KM chat',`<p>${esc(e.message)}</p><p><label class="btn main">Choose another file<input type="file" id="ichat" accept=".zip,.txt" class="fi"></label></p>`)}}
+
+/* The truck report normally comes by itself from the 9 AM email (report.json). This is for days that were missed.
+   A day that came from the email always wins over the same day imported here. */
+function askReport(note){pending=null;show('Import truck report',`${note?'<p class="bad">'+esc(note)+'</p>':''}<p>The report comes in by itself every morning. Use this only for a day that is missing.</p>
+ <p>Open the Omnitracs email <b>Telematics Diagnostics</b>, save the attached file, and choose it here (.csv or .xlsx). You can choose more than one day at once.</p>
+ <p><label class="btn main">Choose the report<input type="file" id="irep" accept=".csv,.xlsx" multiple class="fi"></label></p>
+ <p class="sub">${D.repDays.length?'The dashboard has the report to '+fd(D.repDays.at(-1),1)+'. ':''}The file stays on your device. Only truck numbers and odometers are saved. It shows in the side-by-side table under Daily KM and never changes the chat KM.</p>`)}
+let repFiles=[];
+async function readReports(files){show('Import truck report','<p>Reading the report…</p>');repFiles=[];
+ for(const f of files)try{repFiles.push({name:f.name,...await KMR.readReport(new Uint8Array(await f.arrayBuffer()))})}catch(e){return askReport(f.name+': '+e.message)}
+ repFiles.sort((a,b)=>(a.day||'')<(b.day||'')?-1:1);reportCheck()}
+function reportCheck(){const today=new Date().toLocaleDateString('en-CA'),fleet=new Set(D.units.filter(isTruck).map(u=>u.id)),days=repFiles.map(f=>f.day),part={},odd=[];
+ const rows=repFiles.map((f,i)=>{const km=Object.fromEntries(Object.entries(f.km).filter(([u])=>fleet.has(u))),twice=f.day&&days.indexOf(f.day)!==i,has=f.day&&D.report[f.day],why=!f.day?'Choose the day':f.day>today?'This day has not come yet':twice?'Same day as another file':has?'Already on the dashboard':'New';
+  if(why==='New'){part[f.day]=km;for(const [u,v] of Object.entries(km)){const p=D.repDays.filter(d=>d<f.day&&D.report[d][u]).at(-1),n=D.repDays.find(d=>d>f.day&&D.report[d][u]),a=p&&D.report[p][u],b=n&&D.report[n][u];if(a&&(v<a||v-a>1500*gap(p,f.day)))odd.push([u,fd(f.day),nf(v),nf(a)+' ('+fd(p)+')']);else if(b&&(v>b||b-v>1500*gap(f.day,n)))odd.push([u,fd(f.day),nf(v),nf(b)+' ('+fd(n)+')'])}}
+  return [esc(f.name),'<input type="date" class="rday" data-i="'+i+'" value="'+(f.day||'')+'" max="'+today+'" aria-label="Day of '+esc(f.name)+'">',Object.keys(km).length,why==='New'?'<b>New</b>':why]});
+ pending=Object.keys(part).length?{report:part}:null;
+ show('Import truck report',`<p>${pending?`Found <b>${plural(Object.keys(part).length,'new day')}</b>.`:'Nothing new to add.'} The day comes from the newest time in the file. Change it if it is wrong.</p>
+ ${tbl(['File','Day','Trucks',''],rows)}
+ ${odd.length?`<h3>Needs a look (${odd.length})</h3><p class="sub">These do not follow the report before or after. If there are many, the day may be wrong.</p>${tbl(['Truck','Day','Odometer','Nearest report'],odd)}`:''}
+ ${pending?saveBtn('Save to the dashboard'):''}<p style="margin:14px 0 0"><label class="btn">Choose other files<input type="file" id="irep" accept=".csv,.xlsx" multiple class="fi"></label></p>`)}
 
 // The usual sheet: a GitHub job reads its SharePoint link every 10 minutes into reefer.json (.github/workflows/reefer.yml),
 // because a browser may not read SharePoint files from another site.
@@ -107,8 +128,8 @@ const passForm=()=>{$('isign').innerHTML=`<form id="ipassf" class="iform"><label
 async function save(){const p=pending,b=$('isave');if(!p)return;b.disabled=true;b.textContent='Saving…';say('');
  try{if(!await connectFleet()){b.hidden=true;passForm();return}
   if(p.check){D.checked=await saveChecked(p);pending=null;findOff();render(1);if(dlg.open)dlg.close();return}
-  const at=await saveShared(p);if(p.km)applyKm(p.km);else applyReefer(p.reefer);D.built=at;pending=null;stamp();render();
-  show('Saved',`<p>${p.km?`The KM chat is on the dashboard, up to ${fd(D.posted,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
+  const at=await saveShared(p);if(p.km)applyKm(p.km);else if(p.report)D.report={...p.report,...D.report};else applyReefer(p.reefer);D.built=at;pending=null;stamp();render();
+  show('Saved',`<p>${p.report?`The truck report is on the dashboard for ${Object.keys(p.report).sort().map(d=>fd(d)).join(', ')}. See it at the bottom of Daily KM.`:p.km?`The KM chat is on the dashboard, up to ${fd(D.posted,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
  }catch(e){b.hidden=false;b.disabled=false;b.textContent=p.check?'Try again':'Save to the dashboard';say(e.code==='permission-denied'?'This sign-in is not allowed to save. Ask whoever manages the fleet site.':/unavailable|network/.test(e.code||'')?'Not saved. Check your internet connection and try again.':'Not saved. '+e.message)}}
 
 // Checked and Undo on the Numbers to check tab. Saves at once when already signed in, else asks for the password first.
@@ -116,8 +137,8 @@ async function mark(keys,on,btn){pending={check:keys,on};const was=btn.textConte
  try{if(await connectFleet()){D.checked=await saveChecked(pending);pending=null;findOff();render(1);return}}catch(e){btn.disabled=false;btn.textContent=was;show('Not saved',`<p>${/unavailable|network/.test(e.code||'')||/internet/.test(e.message)?'Check your internet connection and try again.':esc(e.message)}</p>`);return}
  btn.disabled=false;btn.textContent=was;show('Sign in to save',`<p>${on?'Marking a number as checked':'Undoing this'} changes it for everyone who opens this page.</p><button class="btn main" id="isave" hidden>Save</button>`);passForm()}
 function askOld(){const U=pick(),L=D.off.filter(o=>U.includes(o.u)&&gap(o.d,D.to)>29);pending={check:L.map(offKey),on:1};show('Mark older ones checked',`<p>This marks <b>${plural(L.length,'number')}</b> from before ${fd(new Date(T(D.to)-29*DAY).toISOString().slice(0,10),1)} as checked. The numbers stay in the tables. You can undo them one at a time under Checked.</p>${saveBtn('Mark them checked')}`)}
-addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;if(t.dataset.check)return mark([t.dataset.check],!!t.dataset.on,t);if('checkold'in t.dataset)return askOld();({bchat:askChat,breefer:checkReefer,iusual:checkReefer,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
-addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(e.target.id==='ichat')readChat(f);if(e.target.id==='isheet')readSheet(f)});
+addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!D)return;if(t.dataset.check)return mark([t.dataset.check],!!t.dataset.on,t);if('checkold'in t.dataset)return askOld();({bchat:askChat,breport:()=>askReport(),breefer:checkReefer,iusual:checkReefer,iopen:()=>openSheet(),irelink:()=>openSheet(1),isave:save})[t.id]?.()});
+addEventListener('change',e=>{if(e.target.classList.contains('rday')){repFiles[+e.target.dataset.i].day=e.target.value||null;return reportCheck()}const f=e.target.files?.[0];if(!f)return;if(e.target.id==='ichat')readChat(f);if(e.target.id==='irep')readReports([...e.target.files]);if(e.target.id==='isheet')readSheet(f)});
 addEventListener('submit',async e=>{e.preventDefault();
  if(e.target.id==='ilink'){const l=$('ilinkv').value.trim();if(!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(l))return say('That is not a SharePoint link.');try{localStorage.setItem('reefer_link',l)}catch(x){}say('');$('isign').innerHTML='';open(l,'_blank','noopener')}
  if(e.target.id==='ipassf'){const b=e.target.querySelector('button');b.disabled=true;say('');try{await fb.auth.signInWithEmailAndPassword(window.FLEET_TEAM_EMAIL,$('ipass').value);$('isign').innerHTML='';$('isave').hidden=false;await save()}catch(x){b.disabled=false;say(/password|credential/.test(x.code||'')?'That password is not right.':/too-many/.test(x.code||'')?'Too many tries. Wait a few minutes and try again.':'Could not sign in. Check your internet connection and try again.')}}});
