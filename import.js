@@ -54,7 +54,7 @@ async function readChat(file){show('Import KM chat','<p>Reading the chat…</p>'
   for(const u of D.units){const mine=put.filter(x=>x.u===u.id);if(!mine.length)continue;const R=KMR.kmRows({...was[u.id],...c.km[u.id]});R.forEach((x,i)=>{if(x[3]&&mine.some(m=>m.d===x[0]))odd.push([u.id,fd(x[0]),nf(x[1]),prevGood(u,R,i)?nf(prevGood(u,R,i)[1]):''])})}
   const days=[...new Set(put.map(x=>x.d))].sort().reverse();
   pending=put.length?{km:c.km}:null;
-  show('Import KM chat',`<p>The chat runs to <b>${fd(c.to,1)}</b>. ${put.length?`Found <b>${plural(news.length,'new reading')}</b>${chg.length?` and <b>${plural(chg.length,'changed reading')}</b>`:''}.`:c.to<D.to?`The page already has KM to ${fd(D.to)}, so this is an older export. Nothing to add.`:'The page already has all of it. Nothing to add.'}</p>
+  show('Import KM chat',`<p>The chat runs to <b>${fd(c.to,1)}</b>. ${put.length?`Found <b>${plural(news.length,'new reading')}</b>${chg.length?` and <b>${plural(chg.length,'changed reading')}</b>`:''}.`:c.to<D.posted?`The page already has KM to ${fd(D.posted)}, so this is an older export. Nothing to add.`:'The page already has all of it. Nothing to add.'}</p>
   ${days.length?tbl(['Day','New trucks','Changed'],days.map(d=>[fd(d,1),news.filter(x=>x.d===d).map(x=>x.u).sort().join(', '),chg.filter(x=>x.d===d).map(x=>`${x.u}: ${nf(x.w)} → ${nf(x.v)}`).join(', ')])):''}
   ${odd.length?`<h3>Needs a look (${odd.length})</h3><p class="sub">These will show but not count.</p>${tbl(['Truck','Day','Reading','Good reading before'],odd)}`:''}
   ${c.unread.length?`<h3>Messages that could not be read (${c.unread.length})</h3><p class="sub">No truck number was found in these. Add them to the tracker by hand if they matter.</p>${tbl(['Day','Time','Message'],c.unread.map(x=>[fd(x.d),esc(x.t),esc(x.text)]))}`:''}
@@ -108,7 +108,7 @@ async function save(){const p=pending,b=$('isave');if(!p)return;b.disabled=true;
  try{if(!await connectFleet()){b.hidden=true;passForm();return}
   if(p.check){D.checked=await saveChecked(p);pending=null;findOff();render(1);if(dlg.open)dlg.close();return}
   const at=await saveShared(p);if(p.km)applyKm(p.km);else applyReefer(p.reefer);D.built=at;pending=null;stamp();render();
-  show('Saved',`<p>${p.km?`The KM chat is on the dashboard, up to ${fd(D.to,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
+  show('Saved',`<p>${p.km?`The KM chat is on the dashboard, up to ${fd(D.posted,1)}.`:`The reefer hours are on the dashboard, up to ${fd(D.reeferDates.at(-1),1)}.`} Others see it when they open or reload the page.</p>`)
  }catch(e){b.hidden=false;b.disabled=false;b.textContent=p.check?'Try again':'Save to the dashboard';say(e.code==='permission-denied'?'This sign-in is not allowed to save. Ask whoever manages the fleet site.':/unavailable|network/.test(e.code||'')?'Not saved. Check your internet connection and try again.':'Not saved. '+e.message)}}
 
 // Checked and Undo on the Numbers to check tab. Saves at once when already signed in, else asks for the password first.

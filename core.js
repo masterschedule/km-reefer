@@ -128,5 +128,50 @@ function hourDiffs(byDate) {
 /* ---------- what the page uses ---------- */
 const pack = R => R.map(x => x.flag ? [x.d, x.v, x.diff, x.flag] : [x.d, x.v, x.diff]);
 const kmRows = o => pack(kmDiffs(o || {})), hourRows = o => pack(hourDiffs(o || {}));
-root.KMR = { unzip, utf8, sheet, serial, days, uid, parseChat, readReefer, kmRows, hourRows };
+/* ---------- the truck report (backup for the chat) ----------
+   The chat (and the tracker built from it) is the main source. The Omnitracs report, one odometer a day at about 9 AM, only fills in:
+   - between two chat readings the chat's KM total stays as it is; the report only puts it on the days it was driven
+   - after the last chat reading, or where the chat number cannot be right, the report's KM is used until a chat number comes
+   The two odometers are never subtracted from each other to get KM, unless this truck's are known to match.
+   km = rows from kmRows, rep = [[date, odometer]] oldest first.
+   day   [date, km, 'r' if from the report]      used  dates filled from the report
+   rk    date -> KM in the report since the report before      stuck  the report has not moved since this date, but the truck has
+   off   report minus dash (null = not known)    odd   chat date -> [low, high] the report allows, when the chat number is outside */
+function backup(km, rep) {
+  const rk = {}, used = {}, odd = {}, day = [], good = km.filter(x => !x[3] || x[3] === 'new'), n = rep.length;
+  for (let i = 1; i < n; i++) { const v = rep[i][1] - rep[i - 1][1]; if (v >= 0 && v <= KM_DAY * days(rep[i - 1][0], rep[i][0])) rk[rep[i][0]] = v; }
+  let s = n - 1, stuck = null; while (s > 0 && rep[s - 1][1] === rep[n - 1][1]) s--;
+  if (n > 1) { const g = good.filter(x => x[0] >= rep[s][0] && x[3] !== 'new'); if (g.length > 1 && g.at(-1)[1] - g[0][1] > 30) stuck = rep[s][0]; }
+  // what the report allows each chat number to be: between the report before that day and the one after it
+  const box = [];
+  for (const x of km) {
+    const lo = rep.findLast(r => r[0] < x[0]), hi = rep.find(r => r[0] > x[0]), same = rep.find(r => r[0] === x[0]);
+    if (!lo || !(hi || same) || (stuck && x[0] >= stuck)) continue;
+    box.push({ d: x[0], v: x[1], lo: lo[1], hi: hi ? hi[1] : same[1] + KM_DAY });
+  }
+  const fit = c => box.filter(b => b.v + c >= b.lo - 10 && b.v + c <= b.hi + 10).length;
+  let off = null, best = 0;
+  if (box.length > 2) {
+    for (const c of [0, ...box.flatMap(b => [(b.lo + b.hi) / 2 - b.v, b.lo - b.v, b.hi - b.v])]) { const k = fit(c); if (k > best) { best = k; off = c; } }
+    if (best < box.length * .7) off = null;
+  }
+  if (off != null) for (const b of box) if (b.v + off < b.lo - 10 || b.v + off > b.hi + 10) odd[b.d] = [Math.round(b.lo - off), Math.round(b.hi - off)];
+  const put = (d, v) => { if (v > 0) { day.push([d, v, 'r']); used[d] = v; } };
+  good.forEach((x, i) => {
+    if (i) {
+      const a = good[i - 1], gap = rep.filter(r => r[0] > a[0] && r[0] < x[0] && rk[r[0]] != null && rep[rep.indexOf(r) - 1][0] >= a[0]);
+      let left = x[2] ?? Infinity;
+      for (const r of gap) { const v = Math.min(left, rk[r[0]]); put(r[0], v); left -= v; }
+      if (x[2] != null) day.push([x[0], left, '']);
+      else if (rk[x[0]] != null && rep[rep.findIndex(r => r[0] === x[0]) - 1][0] >= a[0]) put(x[0], rk[x[0]]);   // odometer changed: the chat has no KM that day
+    } else if (x[2] != null) day.push([x[0], x[2], '']);
+  });
+  const l = good.at(-1);
+  if (l) rep.forEach((r, i) => {
+    if (r[0] <= l[0] || rk[r[0]] == null || rep[i - 1][0] < l[0]) return;
+    put(r[0], off === 0 && rep[i - 1][0] === l[0] ? Math.max(0, Math.min(r[1] - l[1], KM_DAY)) : rk[r[0]]);
+  });
+  return { day, used, rk, stuck, off, odd };
+}
+root.KMR = { backup, unzip, utf8, sheet, serial, days, uid, parseChat, readReefer, kmRows, hourRows };
 })(typeof window === 'undefined' ? globalThis : window);

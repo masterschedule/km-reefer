@@ -78,6 +78,11 @@ nav em{font-style:normal;font-size:12px;font-weight:650;color:#fff;background:va
 .ftog{display:none}.note{margin:10px 4px 0}
 .when i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 5px 0 0;vertical-align:3px}.when i+i,.when span+i{margin-left:10px}
 .sort{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}.sort:hover{color:var(--ink)}.sort::after{content:"";display:inline-block;width:9px;text-align:right}th[aria-sort=ascending] .sort::after{content:"↑"}th[aria-sort=descending] .sort::after{content:"↓"}th[aria-sort] .sort{color:var(--ink)}
+td.rp,.rk{background:#dfe5ff}td.rp small,td small.rs{color:#2340cf}.rk{border-radius:5px;padding:0 5px;color:var(--ink)}
+.cmp{margin-top:26px}.cmph{margin:0 4px 12px}.cmph .key{margin-top:7px}.cmp .key b{color:var(--ink)}.cmp .key i{width:15px;height:15px}
+i.cc{background:#a9d8bb}i.cr{background:#b3c1ff}i.cf{background:#f3a995!important}.cmp td.cc,.cmp th.cc{background:#e2f2e8}.cmp td.cr,.cmp th.cr{background:#e2e8ff}i.cf,.cmp td.cc.f{background:var(--badwash)}.cmp tr.grp td.cc,.cmp tr.tot td.cc{background:#cfe8d9}.cmp tr.grp td.cr,.cmp tr.tot td.cr{background:#cfd8ff}
+.cmp td.use,i.use{box-shadow:inset 0 0 0 2px var(--s1)}.cmp td.dead{color:var(--ink2);font-size:12.5px}.cmp td.cc,.cmp th.cc{border-left:2px solid var(--card)}.cmp th.dy{text-align:center;color:var(--ink);border-left:2px solid var(--card)}
+.cmp thead tr:first-child th{height:32px}.cmp thead tr:nth-child(2) th{top:32px;position:sticky;left:auto;z-index:2;text-align:right}
 tr.grp td{background:var(--wash);font-weight:600;font-size:13px;color:var(--ink2);padding:6px 11px}tr.grp td:first-child{color:var(--ink)}
 td.fk{color:var(--ink2)}.mini{padding:5px 13px;font-size:13px}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px}.key i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
@@ -101,7 +106,7 @@ td .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:
 tr.tot td{position:sticky;bottom:0;background:var(--wash);font-weight:600;border-top:1px solid var(--line)}
 .u{background:none;border:0;padding:0;font-weight:650;cursor:pointer;text-decoration:underline;text-decoration-color:#b5b5ba;text-underline-offset:3px}.u:hover{text-decoration-color:currentColor}
 .st{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap}.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--c)}
-#tip{position:fixed;pointer-events:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0000003a;padding:9px 13px;font-size:13px;z-index:30;max-width:290px}
+#tip{position:fixed;inset:auto;margin:0;border:0;color:var(--ink);pointer-events:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0000003a;padding:9px 13px;font-size:13px;z-index:30;max-width:290px}
 #tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px}#tip b{font-variant-numeric:tabular-nums}
 dialog{border:0;border-radius:28px;background:linear-gradient(150deg,#f3f3f4,#e8e8ea);color:var(--ink);padding:24px;width:min(780px,94vw);max-height:90vh;box-shadow:0 30px 80px #00000059}dialog::backdrop{background:#0000005c}
 dialog .x{float:right;border:0;background:linear-gradient(145deg,#fafafa,#e8e8ea);box-shadow:3px 4px 9px #0000001f,-2px -2px 6px #fff;border-radius:99px;padding:7px 15px;cursor:pointer}
@@ -127,9 +132,9 @@ nav{order:3;width:100%}nav button,.seg button{padding:7px 11px;font-size:14px}.a
 <div class="filters" id="filters"></div>
 <main id="main"></main>
 </div></div>
-<div id="tip" hidden></div>
+<div id="tip" popover="manual" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="core.js?v=4"></script>
+<script src="core.js?v=5"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -148,7 +153,7 @@ const st={tab:'overview',charts:(()=>{try{return localStorage.getItem('km_charts
 const isTruck=u=>u.type!=='Trailer';
 const pick=()=>D.units.filter(u=>(!st.type||u.type===st.type)&&(!st.q||u.id.includes(st.q)));
 const inR=(d,a,b)=>d>=a&&d<=b;
-const kmSum=(u,a,b)=>u.km.reduce((s,x)=>s+(x[2]!=null&&inR(x[0],a,b)?x[2]:0),0);
+const kmSum=(u,a,b)=>u.day.reduce((s,x)=>s+(inR(x[0],a,b)?x[1]:0),0);
 const lastGood=a=>{for(let i=a.length-1;i>=0;i--)if(!a[i][3]||a[i][3]==='new')return a[i];return null};
 function prevGood(u,arr,i){for(let j=i-1;j>=0;j--)if(!arr[j][3]||arr[j][3]==='new')return arr[j];return null}
 const rng=(a,b)=>a===b?fd(a,1):a.slice(0,4)===b.slice(0,4)?fd(a)+' to '+fd(b,1):fd(a,1)+' to '+fd(b,1);
@@ -172,13 +177,14 @@ function findOff(){const out=[],same={};
    if(lvl)out.push({u,k,d:x[0],v:x[1],lvl,why,p,i})})}
  for(const o of out)o.ok=!!D.checked?.[offKey(o)];
  D.offAll=out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.lvl<b.lvl?-1:a.lvl>b.lvl?1:0);D.off=D.offAll.filter(o=>!o.ok);D.offAt=new Map(out.map(o=>[o.k+o.u.id+o.d,o]))}
-const quiet=U=>U.filter(u=>isTruck(u)&&u.type!=='Van'&&u.km.length&&u.km.at(-1)[0]<add(D.to,-2));
+const quiet=U=>U.filter(u=>isTruck(u)&&u.type!=='Van'&&u.km.length&&u.km.at(-1)[0]<add(D.posted,-2));
 
 /* ---------- tooltip ---------- */
 const tips=[];
 const tip=h=>{tips.push(h);return ` data-tip="${tips.length-1}" tabindex="0"`};
 function showTip(e){const t=e.target.closest?.('[data-tip]'),b=$('tip');if(!t){b.hidden=true;return}
- b.innerHTML=tips[+t.dataset.tip];b.hidden=false;const r=t.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.top;
+ b.innerHTML=tips[+t.dataset.tip];if(b.hidden||b.at!==t){b.hidden=false;b.at=t;if(b.matches(':popover-open'))b.hidePopover();b.showPopover()} // raised again each time, so it sits above an open unit window
+ const r=t.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.top;
  b.style.left=Math.max(6,Math.min(innerWidth-b.offsetWidth-6,x+14))+'px';b.style.top=Math.max(6,y-b.offsetHeight-12)+'px'}
 addEventListener('pointermove',showTip);addEventListener('focusin',showTip);addEventListener('scroll',()=>$('tip').hidden=true,true);
 const row=(v,l,c)=>`<div>${c?`<i style="background:${c}"></i>`:''}<b>${v}</b><span>${esc(l)}</span></div>`;
@@ -206,7 +212,7 @@ function lines(xs,series,unit,label,W=600,HH){ // xs dates, series [name,color,[
 function kmCols(U,a,b){const weekly=gap(a,b)>62,ty=TYPES.filter(t=>U.some(u=>u.type===t[0]&&u.km.length)),cols=[];
  for(let d=a;d<=b;){const e=weekly?(x=>x>b?b:x)(add(d,6-new Date(T(d)).getUTCDay())):d;
   cols.push({a:d,b:e,lab:fd(d),title:d===e?new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'}):`${fd(d)} to ${fd(e,1)}`,v:ty.map(()=>0)});d=add(e,1)}
- let i;for(const u of U){const k=ty.findIndex(t=>t[0]===u.type);i=0;for(const x of u.km){if(x[2]==null||!inR(x[0],a,b))continue;while(cols[i].b<x[0])i++;cols[i].v[k]+=x[2]}}
+ let i;for(const u of U){const k=ty.findIndex(t=>t[0]===u.type);i=0;for(const x of u.day){if(!inR(x[0],a,b))continue;while(cols[i].b<x[0])i++;cols[i].v[k]+=x[1]}}
  return {cols,weekly,series:ty.map(t=>[t[1],t[2]])}}
 function hrLast(u){const d=D.reeferDates.at(-1),x=u.hr.find(x=>x[0]===d&&x[2]!=null);return x?{v:x[2],since:prevGood(u,u.hr,u.hr.indexOf(x))[0]}:null}
 function hrRate(U,type){return D.reeferDates.map(d=>{let h=0,n=0;for(const u of U){if(u.type!==type)continue;const i=u.hr.findIndex(x=>x[0]===d);if(i<0||u.hr[i][2]==null)continue;h+=u.hr[i][2];n+=gap(prevGood(u,u.hr,i)[0],d)}return n?Math.round(h/n*10)/10:null})}
@@ -240,8 +246,8 @@ function pLine(xs,ser){const W=220,H=130,m=Math.max(...ser.flatMap(z=>z.v.map(v=
  s+='<text x="0" y="'+(H-3)+'">'+fd(xs[0])+'</text><text x="'+W+'" y="'+(H-3)+'" text-anchor="end">'+fd(xs.at(-1))+'</text>';
  xs.forEach((d,i)=>{const a=i?(X(xs[i-1])+X(d))/2:0,b=i<xs.length-1?(X(d)+X(xs[i+1]))/2:W;s+='<rect class="hit" x="'+a+'" y="0" width="'+Math.max(1,b-a)+'" height="'+(H-20)+'"'+tip('<div>'+fd(d,1)+'</div>'+ser.map(z=>row(z.v[i]==null?'–':nf(z.v[i])+' h a day',z.n,z.c)).join(''))+'/>'});
  return pic(W,H,s)}
-function vOverview(){const U=D.units,tr=U.filter(isTruck),of=t=>tr.filter(u=>u.type===t),all=(L,a,b)=>L.reduce((s,u)=>s+kmSum(u,a,b),0),n=st.ov,now=D.to,sun=add(now,-new Date(T(now)).getUTCDay()),one=n<0,a=one?now:n===1?add(sun,-7):n?add(sun,7-n):sun,b=n===1?add(sun,-1):now,since=one?now:add(now,-2),day={},W=[];
- for(const u of tr)for(const x of u.km)if(x[2]!=null&&x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[2];
+function vOverview(){const U=D.units,tr=U.filter(isTruck),of=t=>tr.filter(u=>u.type===t),all=(L,a,b)=>L.reduce((s,u)=>s+kmSum(u,a,b),0),n=st.ov,now=D.to,sun=add(now,-new Date(T(now)).getUTCDay()),one=n<0,a=one?now:n===1?add(sun,-7):n?add(sun,7-n):sun,b=n===1?add(sun,-1):now,pd=D.posted,since=one?pd:add(pd,-2),day={},W=[];
+ for(const u of tr)for(const x of u.day)if(x[0]>=add(now,-100))day[x[0]]=(day[x[0]]||0)+x[1];
  if(one)for(let y=add(now,-6);y<=now;y=add(y,1))W.push({t:all(of('Tractor'),y,y),s:all(of('Straight truck'),y,y),on:y===now,d:new Date(T(y)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short'}),l:fd(y,1)});
  else for(let y=n<2?add(sun,-28):a;y<=sun;y=add(y,7)){const z=add(y,6);W.push({t:all(of('Tractor'),y,z),s:all(of('Straight truck'),y,z),on:n<2?y===a:true,d:fd(y),l:fd(y)+' to '+fd(z,1)+(z>now?', so far':'')})}
  const tot=all(tr,a,b),tk=all(of('Tractor'),a,b),X=tr.map(u=>({u,v:kmSum(u,a,b)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v),per=X.length?Math.round(tot/X.length):0,pct=tot?Math.round(tk/tot*100):0;
@@ -255,7 +261,7 @@ function vOverview(){const U=D.units,tr=U.filter(isTruck),of=t=>tr.filter(u=>u.t
   ['km','Most <span class="wide">and least </span>KM',X[0]?X[0].u.id:'–','var(--s1)',pEnds(X),'Trucks with the most and least KM, '+rg,rg],
   ['reefer','Reefer hours<span class="wide"> a day</span>',(rt.at(-1)??'–')+'<small> h a trailer</small>','var(--s3t)',pLine(xs,[{n:'Trailers',c:'var(--s3)',v:rt.slice(1)},{n:'Straight trucks',c:'var(--s2)',v:rs.slice(1)}]),'Average reefer hours a day per unit, at the '+fd(last)+' reading. Trailers green, straight trucks black','<i style="background:var(--s3)"></i><span>Trailers</span><i style="background:var(--s2)"></i><span>Straight<span class="wide"> trucks</span></span>'],
   ['reefer','Most reefer hours',hl[0]?hl[0].u.id:'–','var(--s3t)',pDots(hl,'h a day',rt.at(-1),'#12a064',5),'Reefer hours a day for each trailer since its last good reading, at '+fd(last),'<span class="wide">Each dot is a trailer, hours</span><span class="slim">Hours</span> a day at '+fd(last)],
-  ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pPosted(F,q),post+' of '+fl.length+' trucks posted KM '+(one?'on '+fd(now):'in the last 3 days')+(q.size?'. Not posted: '+[...q].map(u=>u.id).join(', '):''),(q.size?'<span class="wide">Red has none posted, '+to(since,now)+'</span><span class="slim">Red: none '+(one?'on ':'since ')+fd(since)+'</span>':to(since,now)),since,now],
+  ['km','Trucks with KM<span class="wide"> posted</span>',post+'<small> of '+fl.length+'</small>','var(--s1)',pPosted(F,q),post+' of '+fl.length+' trucks posted KM in the chat '+(one?'on '+fd(pd):'in the last 3 days')+(q.size?'. Not posted: '+[...q].map(u=>u.id).join(', '):''),(q.size?'<span class="wide">Red has none in the chat, '+to(since,pd)+'</span><span class="slim">Red: none '+(one?'on ':'since ')+fd(since)+'</span>':to(since,pd)),since,pd],
   ['look','Numbers to check',off.length,off.length?'var(--bad)':'var(--good)',pOff(off),off.length+' numbers look off '+(one?'on '+fd(now):'in the last 30 days'),(off.length>1?'<span class="wide">Worst first, </span>':'')+to(one?now:add(now,-29),now)]];
  return DEFS+'<div class="grid'+(anim?' anim':'')+'">'+tiles.map((t,i)=>'<button class="tile" data-go="'+t[0]+'"'+(t[7]?' data-a="'+t[7]+'" data-b="'+t[8]+'"':'')+' aria-label="'+esc(t[1].replace(/<[^>]+>/g,'')+': '+t[5])+'" style="--c:'+t[3]+';--i:'+i+';--x:'+(1.5-i%4)*60+'%;--y:'+(i<4?40:-40)+'%"><span class="pic">'+t[4]+'</span><span class="cap"><span>'+t[1]+'</span><b>'+t[2]+'</b></span><span class="when">'+t[6]+'</span></button>').join('')+'</div>'}
 
@@ -266,9 +272,10 @@ const ub=u=>`<button class="u" data-u="${u.id}">${u.id}</button>`;
 
 
 /* ---------- tables ---------- */
-const cell=(u,k,x,d,note)=>{if(!x)return '<td>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>';let o=D.offAt.get(k+u.id+d);const df=x[2],bad=o?.lvl==='bad',ok=o?.ok,m=st.show,t=o?tip('<div><b>'+(bad?(ok?'Checked, not counted':'Looks wrong, not counted'):ok?'Checked, counted':'Higher than usual, counted')+'</b></div><div>'+esc(o.why)+'</div>'):'',mark=!o?'':ok?'✓ ':bad?'⚠ ':'▲ ';
+const rkm=(u,d)=>u.used?.[d];
+const cell=(u,k,x,d,note)=>{const R=k==='km'?rkm(u,d):null;if(R!=null&&!x)return '<td class="rp"'+tip('<div><b>From the truck report</b></div><div>No KM in the chat this day</div>')+'>+'+nf(R)+'<small>report</small></td>';if(!x)return '<td>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>';let o=D.offAt.get(k+u.id+d);const df=k==='km'&&x[2]!=null?u.eff.get(d)??x[2]:x[2],moved=k==='km'&&x[2]!=null&&df!==x[2],bad=o?.lvl==='bad',ok=o?.ok,m=st.show,t=o?tip('<div><b>'+(bad?(ok?'Checked, not counted':'Looks wrong, not counted'):ok?'Checked, counted':'Higher than usual, counted')+'</b></div><div>'+esc(o.why)+'</div>'):moved?tip('<div>The chat says '+nf(x[2])+' km since the last post. '+nf(x[2]-df)+' of it is on the days before, from the truck report.</div>'):'',mark=!o?'':ok?'✓ ':bad?'⚠ ':'▲ ';
  const dt=bad?mark+(o.p?(x[1]<o.p[1]?nf(x[1]-o.p[1]):'+'+nf(x[1]-o.p[1])):'check'):df==null?'–':mark+(m==='diff'?'':'+')+nf(df);
- return '<td data-c="'+k+u.id+d+'"'+(o?' class="'+(ok?'fk':bad?'f':'h')+'"':'')+t+'>'+(m==='diff'?dt:m==='read'?mark+nf(x[1]):nf(x[1])+'<small>'+dt+'</small>')+'</td>'};
+ return '<td data-c="'+k+u.id+d+'"'+(o?' class="'+(ok?'fk':bad?'f':'h')+'"':'')+t+'>'+(m==='diff'?dt:m==='read'?mark+nf(x[1]):nf(x[1])+'<small>'+dt+'</small>')+(R!=null?'<small class="rs">+'+nf(R)+' report</small>':'')+'</td>'};
 const dot=(u,L)=>{const m=L.filter(o=>o.u===u);return m.length?'<span class="dot'+(m.some(o=>o.lvl==='bad')?'':' high')+'" title="'+m.length+' to check"></span>':''};
 function strip(L,where,extra,short){const w=L.length===1?'number looks':'numbers look',open=st.flags,ids=[...new Set(L.map(o=>o.u.id))];
  return '<section class="offs'+(open==='now'?' fresh':'')+'"><div class="top"><h2><button class="tog" data-flags aria-expanded="'+!!open+'">'+(L.length?'<span>⚠ '+L.length+'</span> '+w+' off, '+where:'Every number fits, '+where)+'</button></h2>'+(open?'':'<p class="sub pre">'+[ids.slice(0,12).join(', ')+(ids.length>12?' and '+(ids.length-12)+' more':''),short].filter(Boolean).join(' · ')+'</p>')+(L.length?'<div class="seg"><button data-only="" aria-pressed="'+!st.only+'">All units</button><button data-only="1" aria-pressed="'+st.only+'">Only these units</button></div>':'')+'</div>'
@@ -291,12 +298,25 @@ const only=(U,L)=>st.only&&L.length?U.filter(u=>L.some(o=>o.u===u)):U;
 const KMORDER=['Straight truck','Tractor','Van'],place=u=>(KMORDER.indexOf(u.type)+99)%99;
 function vKm(){const A=pick().filter(u=>isTruck(u)&&u.km.length).sort((x,y)=>place(x)-place(y)||x.id.localeCompare(y.id,'en',{numeric:true})),[a,b]=span(),ds=[];for(let d=b;d>=a;d=add(d,-1))ds.push(d);
  if(!A.length)return '<p class="empty">No trucks in this selection.</p>';
- const L=D.off.filter(o=>o.k==='km'&&inR(o.d,a,b)&&A.includes(o.u)),U=only(A,L),q=quiet(A),M=U.map(u=>[u,new Map(u.km.map(x=>[x[0],x]))]);
- const sums=(name,G)=>'<td>'+name+'</td><td>'+nf(G.reduce((s,[u])=>s+kmSum(u,a,b),0))+'</td>'+ds.map(d=>'<td>'+nf(G.reduce((s,[,m])=>s+(m.get(d)?.[2]||0),0))+'</td>').join(''),part=st.only&&L.length;
+ const L=D.off.filter(o=>o.k==='km'&&inR(o.d,a,b)&&A.includes(o.u)),U=only(A,L),q=quiet(A),M=U.map(u=>[u,new Map(u.km.map(x=>[x[0],x])),new Map(u.day.map(x=>[x[0],x[1]]))]);
+ const sums=(name,G)=>'<td>'+name+'</td><td>'+nf(G.reduce((s,[u])=>s+kmSum(u,a,b),0))+'</td>'+ds.map(d=>'<td>'+nf(G.reduce((s,[,,e])=>s+(e.get(d)||0),0))+'</td>').join(''),part=st.only&&L.length;
  const groups=KMORDER.map(k=>[k,M.filter(([u])=>u.type===k)]).filter(g=>g[1].length),name={'Straight truck':'Straight<span class="wide"> trucks</span>',Tractor:'Tractors',Van:'Van'};
- return strip(L,rng(a,b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'',q.length?q.length+(q.length===1?' truck has':' trucks have')+' no KM in the last 3 days':'')
+ return strip(L,rng(a,b),q.length?'No KM posted in the last 3 days: '+q.map(u=>ub(u)+' ('+fd(u.km.at(-1)[0])+')').join(', '):'',q.length?q.length+(q.length===1?' truck has':' trucks have')+' no KM posted in the last 3 days':'')
  +kmCharts(A,a,b)+'<div class="scroll"><table><thead><tr><th>Truck</th><th>Total</th>'+ds.map(d=>'<th>'+fd(d)+'</th>').join('')+'</tr></thead><tbody>'+groups.map(([k,G])=>(M.length>1&&(groups.length>1||!part)?'<tr class="grp">'+(part?'<td>'+name[k]+'</td><td colspan="'+(ds.length+1)+'"></td>':sums(name[k],G))+'</tr>':'')+G.map(([u,m])=>'<tr><td>'+ub(u)+dot(u,L)+'</td><td><b>'+nf(kmSum(u,a,b))+'</b></td>'+ds.map(d=>cell(u,'km',m.get(d),d)).join('')+'</tr>').join('')).join('')
- +(part||groups.length<2?'':'<tr class="tot">'+sums('Total',M)+'</tr>')+'</tbody></table></div><p class="sub note">Newest day first. The small number is the KM since the last reading, on the day it was posted.'+(D.chatTo&&D.chatTo>D.trackerTo?' Days after '+fd(D.trackerTo)+' come from the WhatsApp chat, not the tracker yet.':'')+'</p>'}
+ +(part||groups.length<2?'':'<tr class="tot">'+sums('Total',M)+'</tr>')+'</tbody></table></div><p class="sub note">Newest day first. The small number is the KM since the last reading, on the day it was posted.'+(D.chatTo&&D.chatTo>D.trackerTo?' Days after '+fd(D.trackerTo)+' come from the WhatsApp chat, not the tracker yet.':'')+(D.repDays.length?' <span class="rk">Blue</span> cells are from the truck report, used only where the chat has no KM.':'')+'</p>'+vCompare(U,a,b)}
+/* ---------- chat and truck report side by side ---------- */
+function vCompare(U,a,b){const R=D.repDays,ds=[];if(!R.length)return '';for(let d=b;d>=a;d=add(d,-1))if(d>R[0])ds.push(d);const head='<div class="cmph"><h2>Chat and truck report side by side</h2>';
+ if(!ds.length)return '<section class="cmp">'+head+'<p class="sub">The truck report starts '+fd(add(R[0],1),1)+'. Choose later dates to compare.</p></div></section>';
+ const G=KMORDER.map(k=>[k,U.filter(u=>u.type===k)]).filter(g=>g[1].length),c=(u,d)=>u.cm.get(d),chat=(u,d)=>c(u,d)?.[2]||0,rp=(u,d)=>u.stuck&&d>=u.stuck?0:u.rk[d]||0,sm=(L,f,d)=>L.reduce((s,u)=>s+(d?f(u,d):ds.reduce((t,x)=>t+f(u,x),0)),0),m=st.show;
+ const num=(v,k)=>m==='read'?nf(v):k==null?(m==='diff'?'–':nf(v)+'<small>–</small>'):m==='diff'?nf(k):nf(v)+'<small>+'+nf(k)+'</small>';
+ const one=(u,d)=>{const x=c(u,d),o=u.odd[d],r=u.rm.get(d),dead=u.stuck&&d>=u.stuck,use=u.used[d]!=null,bad=x&&x[3]&&x[3]!=='new';
+  return '<td class="cc'+(o||bad?' f':'')+'"'+(o?tip('<div><b>Does not match the report</b></div><div>The report allows '+nf(o[0])+' to '+nf(o[1])+'</div>'):bad?tip('<div>Looks wrong, not counted</div>'):'')+'>'+(x?(o||bad?'⚠ ':'')+num(x[1],x[2]):'')+'</td><td class="cr'+(use?' use':'')+(dead?' dead':'')+'"'+(dead?tip('<div>This odometer has not moved in the report since '+fd(u.stuck)+', but the truck has</div>'):use?tip('<div><b>Used on the dashboard</b></div><div>'+nf(u.used[d])+' km, because the chat has no good KM this day</div>'):'')+'>'+(r==null?'':dead?'stuck':num(r,u.rk[d]))+'</td>'};
+ const sums=(n,L)=>'<td>'+n+'</td><td class="cc">'+nf(sm(L,chat))+'</td><td class="cr">'+nf(sm(L,rp))+'</td>'+ds.map(d=>'<td class="cc">'+nf(sm(L,chat,d))+'</td><td class="cr">'+nf(sm(L,rp,d))+'</td>').join('');
+ const S=U.filter(u=>u.stuck),none=U.filter(u=>!u.rm.size),nm={'Straight truck':'Straight<span class="wide"> trucks</span>',Tractor:'Tractors',Van:'Van'};
+ return '<section class="cmp">'+head+'<p class="sub key"><span><i class="cc"></i><b>Chat</b> is the main number: what the driver posted in WhatsApp</span><span><i class="cr"></i><b>Report</b> is the backup: the truck\'s own odometer in the 9 AM Omnitracs email</span><span><i class="cr use"></i>Outlined: the report was used, because the chat has no good KM</span><span><i class="cf"></i>⚠ The chat number does not fit</span></p></div>'
+ +'<div class="scroll"><table><thead><tr><th rowspan="2">Truck</th><th colspan="2" class="dy">Total KM</th>'+ds.map(d=>'<th colspan="2" class="dy">'+new Date(T(d)).toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})+'</th>').join('')+'</tr><tr>'+['',...ds].map(()=>'<th class="cc">Chat</th><th class="cr">Report</th>').join('')+'</tr></thead><tbody>'
+ +G.map(([k,L])=>(U.length>1?'<tr class="grp">'+sums(nm[k],L)+'</tr>':'')+L.map(u=>'<tr><td>'+ub(u)+'</td><td class="cc"><b>'+nf(sm([u],chat))+'</b></td><td class="cr"><b>'+(u.rm.size?nf(sm([u],rp)):'')+'</b></td>'+ds.map(d=>one(u,d)).join('')+'</tr>').join('')).join('')
+ +(G.length>1?'<tr class="tot">'+sums('Total',U)+'</tr>':'')+'</tbody></table></div><p class="sub note">'+(m==='diff'?'Numbers are KM driven':m==='read'?'Numbers are odometer readings':'Big number: odometer reading. Small number: KM')+(m==='read'?'.':' since that source\'s reading before.')+' The two can differ on one day, because drivers do not post at exactly 9 AM. It evens out over the days. After a day with no post, the next chat number covers all the days since.'+(S.length?' <b>Report stuck:</b> '+S.map(u=>ub(u)+' since '+fd(u.stuck)).join(', ')+'.':'')+(none.length?' <b>Not in the report:</b> '+none.map(ub).join(', ')+'.':'')+' On some trucks the two odometers are far apart, but the KM still match.</p></section>'}
 function vReefer(){const A=pick().filter(u=>u.hr.length||Object.keys(u.notes).length),ds=[...D.reeferDates].reverse(),[l,p]=ds;
  if(!A.length)return '<p class="empty">No units with reefer hours in this selection.</p>';
  const all=D.off.filter(o=>o.k==='hr'&&A.includes(o.u)),L=all.filter(o=>o.d===l),U=only(A,L),miss=A.filter(u=>!u.hr.some(x=>x[0]===l)&&!u.notes[l]&&u.hr.some(x=>x[0]===p));
@@ -349,14 +369,16 @@ addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(e.targ
 addEventListener('change',e=>{if(e.target.id==='ty'){st.type=e.target.value;render()}else if(/^f[12]$/.test(e.target.id)){let a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];const c=x=>x<D.kmFrom?D.kmFrom:x>D.to?D.to:x;st.days=0;st.from=c(a);st.to=c(b);render()}});
 addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value.trim();render(1)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&D)go(h)});
-function stamp(){D.to=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
- $('asof').textContent=`KM to ${fd(D.to)} · Reefer hours to ${fd(D.reeferDates.at(-1))}`;$('asof').title='Updated '+new Date(D.built).toLocaleString('en-CA');findOff()}
-addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved();try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
- applySaved(await saved);stamp();
+function stamp(){D.posted=[D.trackerTo,D.chatTo].filter(Boolean).sort().pop();D.repDays=Object.keys(D.report||{}).sort();D.to=[D.posted,...D.repDays.slice(-1)].sort().pop();
+ for(const u of D.units){const r=D.repDays.filter(d=>D.report[d][u.id]).map(d=>[d,D.report[d][u.id]]);Object.assign(u,KMR.backup(u.km,isTruck(u)?r:[]));u.rm=new Map(isTruck(u)?r:[]);u.cm=new Map(u.km.map(x=>[x[0],x]));u.eff=new Map(u.day.filter(x=>!x[2]).map(x=>[x[0],x[1]]))}
+ D.kmFrom=D.units.flatMap(u=>u.km.length?[u.km[0][0]]:[]).sort()[0];
+ $('asof').textContent=`${D.repDays.length?`KM chat to ${fd(D.posted)} · Truck report to ${fd(D.repDays.at(-1))}`:`KM to ${fd(D.posted)}`} · Reefer hours to ${fd(D.reeferDates.at(-1))}`;$('asof').title='Updated '+new Date(D.built).toLocaleString('en-CA');findOff()}
+addEventListener('DOMContentLoaded',async()=>{const saved=loadSaved(),report=fetch('report.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null);try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);D=await r.json()}catch(e){$('asof').textContent='The numbers could not be loaded. Check your internet connection and reload the page.';return}
+ applySaved(await saved);D.report=(await report)?.days;stamp();
  const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))st.tab=h;render();
  try{const s=await(await fetch('https://firestore.googleapis.com/v1/projects/burnac-fleet/databases/(default)/documents/public/status')).json(),o={};for(const [k,v] of Object.entries(s.fields.units.mapValue.fields||{}))o[k]=v.mapValue.fields.s?.stringValue;status=o;if(st.tab==='units')render(1)}catch(e){}
 });
 </script>
-<script src="import.js?v=6"></script>
+<script src="import.js?v=7"></script>
 </body>
 </html>
